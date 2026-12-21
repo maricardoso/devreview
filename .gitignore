@@ -4,6 +4,8 @@ build/
 .env
 .env.*
 !.env.example
+.mcp.json
+.vscode/mcp.json
 docs/
 .supabase/
 *.tsbuildinfo

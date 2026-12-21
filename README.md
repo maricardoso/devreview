@@ -14,27 +14,119 @@ Ferramenta de code review assistida por IA — projeto base do Curso 5: MCP, Con
 - npm 10+
 - Supabase CLI (`npm install -g supabase`)
 
-## Como rodar
+## Como rodar o projeto
 
-```bash
+```bat
 # 1. Instalar dependências
 npm install
 
-# 2. Iniciar o Supabase local
-npx supabase start
+# 2. Criar o arquivo local de ambiente
+copy apps\web\.env.example apps\web\.env
 
-# 3. Aplicar migrations e seed data
-npx supabase db reset
-
-# 4. Copiar variáveis de ambiente
-cp apps/web/.env.example apps/web/.env
-
-# 5. Iniciar o frontend
+# 3. Iniciar o frontend
 npm run dev
 ```
 
+O arquivo `apps/web/.env` deve conter a URL e a publishable key do projeto Supabase. O `.env.example` já aponta para a URL do projeto; substitua `your-supabase-publishable-key` pela publishable key localmente. Não versione `.env` nem use uma service-role key no frontend. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
+
 O app abre em `http://localhost:5173`.
-O Supabase Studio fica em `http://localhost:54323`.
+
+## Supabase MCP (escopo do projeto)
+
+O arquivo `.mcp.json` na raiz configura o Supabase MCP para clientes que reconhecem esse formato, como Claude Code. Para o VS Code, a configuração equivalente está em `.vscode/mcp.json`, que é o caminho indicado pela documentação oficial. Ambas apontam para o projeto Supabase hospedado configurado para este ambiente, em modo somente leitura e com os grupos de ferramentas `database` e `docs`. A conexão hospedada usa autenticação OAuth do cliente MCP; a publishable key não é uma credencial de autenticação do Supabase MCP.
+
+Esses arquivos são configurações locais, ignoradas pelo Git, e não alteram as configurações globais do usuário nem o servidor `devreview-mcp` usado pelo MCP Inspector. Não adicione tokens ou senhas a arquivos versionados. Consulte [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp) para os formatos por cliente, autenticação e recomendações de segurança.
+
+## Executar apenas o frontend (`apps/web`)
+
+Na raiz do repositório, pelo Prompt de Comando:
+
+```bat
+npm install
+copy apps\web\.env.example apps\web\.env
+npm run dev
+```
+
+Você também pode entrar diretamente na pasta da aplicação:
+
+```bat
+cd apps\web
+npm install
+copy .env.example .env
+npm run dev
+```
+
+O frontend fica disponível em `http://localhost:5173`.
+
+## Executar o MCP Server mínimo no MCP Inspector
+
+Nesta etapa inicial, o MCP Server utiliza transporte STDIO e dados locais mockados. Não é necessário iniciar o Supabase.
+
+### Abrir o Inspector com a configuração local
+
+No computador de desenvolvimento, o servidor está cadastrado no catálogo global do MCP Inspector:
+
+```text
+%USERPROFILE%\.mcp-inspector\mcp.json
+```
+
+Esse catálogo é local ao usuário e não é versionado no repositório. Para abrir o Inspector com essa configuração, execute na raiz do repositório pelo Prompt de Comando:
+
+```bat
+npm install
+npm run build -w apps/mcp-server
+npx @modelcontextprotocol/inspector --config "%USERPROFILE%\.mcp-inspector\mcp.json"
+```
+
+Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0.1:6274` exibido no terminal. Se essa porta estiver ocupada, o Inspector pode falhar ou escolher outra porta; nesse caso, use o endereço que ele imprimir. No Inspector, selecione **devreview-mcp** e clique em **Connect**. O Inspector inicia o processo Node local por STDIO ao conectar; não é necessário iniciar `npm run start` em outro terminal.
+
+Tools disponíveis:
+
+- `devreview.list_rules`: lista as regras mockadas, com filtro opcional por categoria.
+- `get_team_review_rules`: recebe `team_id` (UUID) e retorna as regras mockadas desse time. Para um UUID válido sem regras, retorna uma lista vazia.
+- `devreview.echo`: valida e devolve texto e metadados opcionais.
+- `devreview.get_team_context`: retorna o contexto mockado do time demo.
+
+Para `get_team_review_rules`, use o `team_id` demo `11111111-1111-1111-1111-111111111111`. Os dados continuam locais; a tool não consulta o Supabase.
+
+Para encerrar, volte ao terminal do Inspector e pressione `Ctrl+C`.
+
+### Cadastrar manualmente
+
+Se o catálogo local não existir (por exemplo, em outro computador), adicione o servidor pela interface do Inspector. Configure:
+
+1. Selecione **STDIO** como transporte.
+2. Em **Command**, informe `node`.
+3. Em **Arguments**, informe o caminho absoluto:
+
+```text
+<caminho-do-repositorio>\apps\mcp-server\build\index.js
+```
+
+4. Configure o diretório de trabalho como a raiz do repositório.
+5. Clique em **Connect**.
+
+O caminho deste clone é `D:\GitHub\Mariana\devreview\apps\mcp-server\build\index.js`.
+
+### Iniciar o servidor sem o Inspector
+
+Para executar somente o servidor pelo Prompt de Comando:
+
+```bat
+cd apps\mcp-server
+npm run build
+npm run start
+```
+
+Esse comando inicia o processo STDIO e aguarda um cliente MCP; ele não abre uma página web.
+
+Requisitos desta etapa:
+
+- `@modelcontextprotocol/sdk`
+- `zod`
+- TypeScript
+- Nenhum arquivo `.env`
+- Nenhuma conexão com banco ou rede
 
 ## Estrutura
 

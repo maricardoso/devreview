@@ -29,7 +29,7 @@ export function DataSourceBanner() {
 
   const hint =
     /fetch|network|failed/i.test(fetchError) || fetchError.includes("ECONNREFUSED")
-      ? " Se o .env já está certo, inicie o banco: npx supabase start e depois npx supabase db reset."
+      ? " Confira VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no arquivo apps/web/.env."
       : "";
 
   return (
