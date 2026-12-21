@@ -6,6 +6,7 @@ build/
 !.env.example
 .mcp.json
 .vscode/mcp.json
-docs/
+docs/*
+!docs/mcp-server-mvp-prd.md
 .supabase/
 *.tsbuildinfo

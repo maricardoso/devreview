@@ -128,6 +128,10 @@ Requisitos desta etapa:
 - Nenhum arquivo `.env`
 - Nenhuma conexão com banco ou rede
 
+## Documentação
+
+- [PRD do MVP do MCP Server](docs/mcp-server-mvp-prd.md): escopo, requisitos e critérios de validação.
+
 ## Estrutura
 
 ```
@@ -136,5 +140,5 @@ devreview/
 │   ├── web/          # Frontend React
 │   └── mcp-server/   # MCP Server (construído durante o curso)
 ├── supabase/         # Configuração, migrations e seed data
-└── docs/             # Documentação do curso (gitignored)
+└── docs/             # Documentação do projeto; materiais de curso continuam ignorados
 ```
