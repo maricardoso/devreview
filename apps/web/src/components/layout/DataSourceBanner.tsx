@@ -15,10 +15,10 @@ export function DataSourceBanner() {
         <p>
           <span className="font-medium">Supabase não configurado.</span> Copie{" "}
           <code className="rounded bg-black/30 px-1 py-0.5 text-xs">
-            apps/web/.env.example
+            .env.example
           </code>{" "}
           para{" "}
-          <code className="rounded bg-black/30 px-1 py-0.5 text-xs">apps/web/.env</code>{" "}
+          <code className="rounded bg-black/30 px-1 py-0.5 text-xs">.env</code> na raiz{" "}
           e reinicie o Vite.
         </p>
       </div>
@@ -29,7 +29,7 @@ export function DataSourceBanner() {
 
   const hint =
     /fetch|network|failed/i.test(fetchError) || fetchError.includes("ECONNREFUSED")
-      ? " Confira VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no arquivo apps/web/.env."
+      ? " Confira SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no arquivo .env da raiz."
       : "";
 
   return (

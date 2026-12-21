@@ -14,7 +14,7 @@ export function getSupabase(): SupabaseClient {
   if (!supabaseUrl || !supabasePublishableKey) {
     throw new Error(
       "VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY são obrigatórios. " +
-        "Copie apps/web/.env.example para apps/web/.env e preencha com os dados do projeto Supabase."
+        "Copie .env.example para .env na raiz e preencha com os dados do projeto Supabase."
     );
   }
   client ??= createClient(supabaseUrl, supabasePublishableKey);

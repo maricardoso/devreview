@@ -20,14 +20,14 @@ Ferramenta de code review assistida por IA — projeto base do Curso 5: MCP, Con
 # 1. Instalar dependências
 npm install
 
-# 2. Criar o arquivo local de ambiente
-copy apps\web\.env.example apps\web\.env
+# 2. Criar o arquivo local de ambiente na raiz
+copy .env.example .env
 
 # 3. Iniciar o frontend
 npm run dev
 ```
 
-O arquivo `apps/web/.env` deve conter a URL e a publishable key do seu projeto Supabase. Copie os valores reais localmente, substituindo `your-project-ref` e `your-supabase-publishable-key` no `.env`; os arquivos de exemplo usam valores fictícios. Não versione `.env` nem use uma secret/service-role key no frontend. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
+O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz, mas suas tools atuais ainda usam mocks. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
 O app abre em `http://localhost:5173`.
 
@@ -43,7 +43,7 @@ Na raiz do repositório, pelo Prompt de Comando:
 
 ```bat
 npm install
-copy apps\web\.env.example apps\web\.env
+copy .env.example .env
 npm run dev
 ```
 
@@ -52,7 +52,6 @@ Você também pode entrar diretamente na pasta da aplicação:
 ```bat
 cd apps\web
 npm install
-copy .env.example .env
 npm run dev
 ```
 
@@ -123,9 +122,10 @@ Esse comando inicia o processo STDIO e aguarda um cliente MCP; ele não abre uma
 Requisitos desta etapa:
 
 - `@modelcontextprotocol/sdk`
+- `dotenv`
 - `zod`
 - TypeScript
-- Nenhum arquivo `.env`
+- O servidor carrega o `.env` da raiz se ele existir; as tools mockadas não usam as credenciais.
 - Nenhuma conexão com banco ou rede
 
 ## Documentação

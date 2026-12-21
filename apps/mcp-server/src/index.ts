@@ -1,5 +1,9 @@
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import dotenv from "dotenv";
 import {
   echoInputSchema,
   getTeamReviewRulesInputSchema,
@@ -16,6 +20,11 @@ const server = new McpServer(
     instructions:
       "Servidor MCP minimo do DevReview. Nesta fase, todas as ferramentas usam dados locais mockados.",
   }
+);
+
+const rootEnvPath = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../../.env"
 );
 
 server.registerTool(
@@ -126,6 +135,11 @@ server.registerTool(
 );
 
 async function main(): Promise<void> {
+  if (existsSync(rootEnvPath)) {
+    const { error } = dotenv.config({ path: rootEnvPath });
+    if (error) throw error;
+  }
+
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
