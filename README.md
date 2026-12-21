@@ -33,9 +33,9 @@ O app abre em `http://localhost:5173`.
 
 ## Supabase MCP (escopo do projeto)
 
-O arquivo `.mcp.json` na raiz configura o Supabase MCP para clientes que reconhecem esse formato, como Claude Code. Para o VS Code, a configuração equivalente está em `.vscode/mcp.json`, que é o caminho indicado pela documentação oficial. Ambas apontam para o projeto Supabase hospedado configurado para este ambiente, em modo somente leitura e com os grupos de ferramentas `database` e `docs`. A conexão hospedada usa autenticação OAuth do cliente MCP; a publishable key não é uma credencial de autenticação do Supabase MCP.
+O arquivo `.mcp.json` na raiz é a fonte única da configuração MCP do projeto e usa o formato portátil `mcpServers`, compatível com Claude Code e com o Copilot no VS Code. No VS Code, habilite a opção experimental `chat.mcp.workspaceRootConfig.enabled`, selecione o harness **Copilot** e inicie/autentique o servidor `supabase` pela interface de MCP Servers. A configuração aponta para o projeto Supabase hospedado, em modo somente leitura e com os grupos de ferramentas `database` e `docs`. A publishable key não autentica o Supabase MCP; a conexão hospedada usa OAuth.
 
-Esses arquivos são configurações locais, ignoradas pelo Git, e não alteram as configurações globais do usuário nem o servidor `devreview-mcp` usado pelo MCP Inspector. Não adicione tokens ou senhas a arquivos versionados. Consulte [Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp) para os formatos por cliente, autenticação e recomendações de segurança.
+O formato `.vscode/mcp.json` (`servers`) é legado para o harness Local e não é necessário para o Copilot atual. O `.mcp.json` permanece ignorado pelo Git, portanto a configuração é local a este clone e não altera as configurações globais nem o servidor `devreview-mcp` do MCP Inspector. Não adicione tokens ou senhas a arquivos versionados. Consulte a [documentação do Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp) e a [documentação do VS Code MCP](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) para detalhes.
 
 ## Executar apenas o frontend (`apps/web`)
 
