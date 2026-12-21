@@ -27,7 +27,7 @@ copy apps\web\.env.example apps\web\.env
 npm run dev
 ```
 
-O arquivo `apps/web/.env` deve conter a URL e a publishable key do projeto Supabase. O `.env.example` já aponta para a URL do projeto; substitua `your-supabase-publishable-key` pela publishable key localmente. Não versione `.env` nem use uma service-role key no frontend. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
+O arquivo `apps/web/.env` deve conter a URL e a publishable key do seu projeto Supabase. Copie os valores reais localmente, substituindo `your-project-ref` e `your-supabase-publishable-key` no `.env`; os arquivos de exemplo usam valores fictícios. Não versione `.env` nem use uma secret/service-role key no frontend. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
 O app abre em `http://localhost:5173`.
 
