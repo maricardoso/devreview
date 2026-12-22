@@ -126,7 +126,7 @@ Tools obrigatorias:
 | Tool | Entrada | Resultado |
 |---|---|---|
 | `devreview.list_rules` | Categoria opcional | Regras mockadas |
-| `get_team_review_rules` | `team_id` (UUID) | Regras mockadas associadas ao time |
+| `get_team_review_rules` | `team_id` (UUID) | Regras mockadas ativas do time, agrupadas por categoria e severidade |
 | `devreview.echo` | Texto nao vazio e metadados opcionais | Echo estruturado |
 
 Tool recomendada:
@@ -139,7 +139,7 @@ Criterios de aceite:
 
 - As tools aparecem no MCP Inspector.
 - Cada tool possui nome, descricao e schema de argumentos.
-- `get_team_review_rules` valida `team_id` como UUID e retorna somente regras associadas ao time.
+- `get_team_review_rules` valida `team_id` como UUID, retorna somente regras ativas e as agrupa por categoria e severidade.
 - Os dados sao deterministas.
 - A resposta usa conteudo textual ou JSON estruturado reconhecivel pelo MCP.
 - Nenhuma tool acessa banco ou rede nesta fase.
@@ -371,7 +371,7 @@ O MVP sera considerado pronto quando:
 - Filtro por categoria valida.
 - Categoria invalida rejeitada.
 - `team_id` invalido rejeitado.
-- `get_team_review_rules` retorna regras para o time mockado e lista vazia para outro UUID valido.
+- `get_team_review_rules` retorna somente regras ativas, agrupadas por categoria e severidade, para o time mockado; outro UUID valido resulta em agrupamento vazio.
 - Echo com texto valido.
 - Echo com texto vazio rejeitado.
 - Metadados opcionais validos e invalidos.

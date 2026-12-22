@@ -11,7 +11,10 @@ export const listRulesInputSchema = {
   category: ruleCategorySchema.optional(),
 };
 export const getTeamReviewRulesInputSchema = {
-  team_id: z.string().uuid("team_id deve ser um UUID valido"),
+  team_id: z
+    .string()
+    .uuid("team_id deve ser um UUID valido")
+    .describe("UUID do time (da tabela teams)"),
 };
 
 export const echoInputSchema = {

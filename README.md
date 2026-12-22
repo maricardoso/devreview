@@ -82,7 +82,7 @@ Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0
 Tools disponíveis:
 
 - `devreview.list_rules`: lista as regras mockadas, com filtro opcional por categoria.
-- `get_team_review_rules`: recebe `team_id` (UUID) e retorna as regras mockadas desse time. Para um UUID válido sem regras, retorna uma lista vazia.
+- `get_team_review_rules`: recebe `team_id` (UUID) e retorna somente as regras ativas desse time, agrupadas por categoria e severidade. Para um UUID válido sem regras ativas, retorna agrupamento vazio.
 - `devreview.echo`: valida e devolve texto e metadados opcionais.
 - `devreview.get_team_context`: retorna o contexto mockado do time demo.
 

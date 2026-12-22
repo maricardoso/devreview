@@ -64,11 +64,23 @@ server.registerTool(
   {
     title: "Obter regras de review do time",
     description:
-      "Retorna as regras mockadas associadas ao team_id informado. Nesta etapa, os dados sao locais e nao consultam o Supabase.",
+      "Use ao revisar um PR para consultar as regras ativas de code review do time. Retorna somente regras ativas, agrupadas por categoria e severidade.",
     inputSchema: getTeamReviewRulesInputSchema,
   },
   async ({ team_id }) => {
-    const rules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
+    const rules = MOCK_RULES.filter(
+      (rule) => rule.teamId === team_id && rule.active
+    );
+    const rulesByCategory: Record<
+      string,
+      Record<string, (typeof rules)[number][]>
+    > = {};
+
+    for (const rule of rules) {
+      const categoryRules = (rulesByCategory[rule.category] ??= {});
+      const severityRules = (categoryRules[rule.severity] ??= []);
+      severityRules.push(rule);
+    }
 
     return {
       content: [
@@ -78,7 +90,7 @@ server.registerTool(
             {
               team_id,
               count: rules.length,
-              rules,
+              rules_by_category: rulesByCategory,
             },
             null,
             2
