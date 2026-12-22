@@ -17,7 +17,7 @@ export function registerEchoTool(server: McpServer): void {
   server.registerTool(
     "devreview.test_echo",
     {
-      title: "Testar integração MCP com eco de entrada",
+      title: "[Dev] Testar integração MCP com eco de entrada",
       description:
         "Tool utilitária de diagnóstico para confirmar que um cliente consegue chamar o servidor MCP e receber uma resposta. Devolve o texto informado, após remover espaços externos, e os metadados; se omitidos, retorna metadados vazios. Use somente para testar a integração ou demonstrar a validação de entrada. Não consulta nem altera dados do DevReview ou do Supabase.",
       inputSchema: echoInputSchema,

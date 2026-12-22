@@ -51,7 +51,7 @@ export function registerListRulesTool(server: McpServer): void {
   server.registerTool(
     "devreview.list_rules",
     {
-      title: "Listar regras do time",
+      title: "[Review] Listar regras do time",
       description:
         "Lista no Supabase as regras de review do time informado, opcionalmente filtradas por categoria.",
       inputSchema: listRulesInputSchema,

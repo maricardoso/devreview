@@ -90,7 +90,7 @@ export function registerGetReviewMetricsTool(server: McpServer): void {
   server.registerTool(
     "get_review_metrics",
     {
-      title: "GetReviewMetrics",
+      title: "[Review] Obter métricas de review",
       description:
         "Obtém no Supabase as métricas de code review do time em um período de 7 a 90 dias. Retorna total de revisões, média de problemas por revisão e os três repositórios com mais revisões.",
       inputSchema: getReviewMetricsInputSchema,

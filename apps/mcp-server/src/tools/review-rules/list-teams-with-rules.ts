@@ -66,7 +66,7 @@ export function registerListTeamsWithRulesTool(server: McpServer): void {
   server.registerTool(
     "devreview.list_teams_with_rules",
     {
-      title: "Listar times com regras",
+      title: "[Config] Listar times com regras",
       description:
         "Retorna o UUID e o nome dos times que possuem regras cadastradas no Supabase, para usar nas tools de consulta. Inclui times com regras ativas ou inativas.",
       inputSchema: listTeamsWithRulesInputSchema,
