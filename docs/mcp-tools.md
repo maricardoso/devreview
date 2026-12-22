@@ -4,6 +4,23 @@ O servidor MCP oferece as tools abaixo pelo transporte STDIO. Os schemas de entr
 
 Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junto ao registro das tools em `apps/mcp-server/src/tools/`. Esta página documenta os contratos e exemplos para usuários e agentes.
 
+## `devreview.list_teams_with_rules`
+
+Lista somente os UUIDs dos times que possuem regras cadastradas em `review_rules`, incluindo regras ativas e inativas. Não recebe argumentos. Use os UUIDs retornados nas tools de consulta de times e regras.
+
+### Resposta
+
+Array JSON de UUIDs. Se nenhum time tiver regras cadastradas, retorna um array vazio.
+
+Exemplo:
+
+```json
+[
+  "550e8400-e29b-41d4-a716-446655440000",
+  "550e8400-e29b-41d4-a716-446655440001"
+]
+```
+
 ## `devreview.list_rules`
 
 Lista as regras do time indicado, consultando a tabela `review_rules`.
