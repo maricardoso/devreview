@@ -29,7 +29,7 @@ npm run dev
 
 O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz e usa a secret key para consultar o Supabase. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
-Por enquanto, a migration `grant_web_anon_read_access` concede somente leitura ?s tabelas usadas pelo frontend, sem habilitar RLS. Como o papel `anon` pode ler todas as linhas dessas tabelas, qualquer pessoa com a publishable key pode consultar os dados; o filtro de time do frontend n?o restringe o acesso no banco. Use esta configura??o apenas enquanto os dados forem p?blicos/de demonstra??o.
+Por enquanto, a migration `grant_web_anon_read_access` concede somente leitura às tabelas usadas pelo frontend, sem habilitar RLS. Como o papel `anon` pode ler todas as linhas dessas tabelas, qualquer pessoa com a publishable key pode consultar os dados; o filtro de time do frontend não restringe o acesso no banco. Use esta configuração apenas enquanto os dados forem públicos/de demonstração.
 
 O app abre em `http://localhost:5173`.
 
@@ -55,24 +55,20 @@ O formato `.vscode/mcp.json` (`servers`) é legado para o harness Local e não �
 
 ### Limitar as ferramentas do GitHub MCP
 
-O GitHub MCP pode disponibilizar muitas ferramentas ao mesmo tempo. Quando todas são apresentadas junto às ferramentas do DevReview, o agente precisa escolher entre um conjunto maior de opções, mesmo que a tarefa envolva apenas repositórios e pull requests. É possível reduzir esse conjunto filtrando as ferramentas diretamente na URL do servidor.
+O GitHub MCP pode disponibilizar muitas ferramentas ao mesmo tempo. Quando todas são apresentadas junto às ferramentas do DevReview, o agente precisa escolher entre um conjunto maior de opções, mesmo que a tarefa envolva apenas repositórios e pull requests. A configuração abaixo limita as ferramentas aos toolsets de repositórios e pull requests, em modo somente leitura.
 
-No `.mcp.json` local, configure o servidor `github` assim:
+No `.mcp.json` local, configure a entrada `github` assim:
 
 ```json
 "github": {
   "type": "http",
-  "url": "https://api.githubcopilot.com/mcp/x/repos/readonly/x/pull_requests",
-  "headers": {
-    "Authorization": "Bearer ${GITHUB_PAT}",
-    "X-MCP-Toolsets": "all"
-  }
+  "url": "https://api.githubcopilot.com/mcp/x/repos/x/pull_requests/readonly"
 }
 ```
 
-Esse endpoint restringe as ferramentas disponibilizadas aos recursos de repositórios e pull requests em modo somente leitura. Defina `GITHUB_PAT` no ambiente local antes de iniciar a conexão e nunca inclua o token no repositório. Como o `.mcp.json` é ignorado pelo Git, essa alteração afeta apenas este clone.
+O VS Code pode autenticar o servidor remoto do GitHub por OAuth; não é necessário configurar `GITHUB_PAT` para essa opção. O `.mcp.json` é ignorado pelo Git, portanto a configuração é local a este clone.
 
-Depois de salvar a configuração, desconecte e reconecte o servidor GitHub MCP no VS Code para carregar novamente a lista de ferramentas. Se a lista não atualizar, feche e reabra o VS Code e confira a quantidade de ferramentas disponibilizadas ao agente.
+Depois de ativar o filtro, desconecte e reconecte o servidor GitHub MCP no VS Code para carregar novamente a lista de ferramentas. Se a lista não atualizar, feche e reabra o VS Code e confira a quantidade de ferramentas disponibilizadas ao agente.
 
 ## Executar apenas o frontend (`apps/web`)
 
