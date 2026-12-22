@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "npm -w apps/web run dev",
     "build": "npm -w apps/web run build",
-    "seed:test-users": "node apps/web/scripts/seed-test-users.mjs",
+    "seed:test-users": "node supabase/scripts/seed-test-users.mjs",
     "mcp-server:dev": "npm -w apps/mcp-server run dev",
     "mcp-server:build": "npm -w apps/mcp-server run build",
     "mcp-server:start": "npm -w apps/mcp-server run start",

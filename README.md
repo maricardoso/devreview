@@ -45,6 +45,7 @@ npm run mcp-server:dev              # compila o MCP Server em modo watch
 npm run mcp-server:build            # compila o MCP Server
 npm run mcp-server:start            # inicia o MCP Server por STDIO
 npm run mcp-server:inspector        # abre o MCP Inspector com o servidor local
+npm run seed:test-users                # provisiona contas locais de desenvolvimento
 ```
 
 ## Supabase MCP (escopo do projeto)

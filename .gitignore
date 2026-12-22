@@ -7,5 +7,5 @@ build/
 .mcp.json
 .vscode/mcp.json
 .supabase/
-/apps/web/.test-user-credentials.json
+.local/
 *.tsbuildinfo

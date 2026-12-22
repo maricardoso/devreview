@@ -110,7 +110,7 @@ Cada regra deve registrar e identificar seu criador pelo e-mail no momento da cr
 
 ## 7. Dados de validacao
 
-O arquivo [supabase/seed.sql](../supabase/seed.sql) fornece os times e dados mock necessarios para validar a selecao e o isolamento. O comando `npm run seed:test-users` cria, de forma idempotente, `admin@admin.com` e um membro por time (Frontend, Backend e Plataforma), atribuindo os papeis e associacoes. Senhas aleatorias de contas novas sao mantidas somente em `apps/web/.test-user-credentials.json`, que e ignorado pelo Git; contas existentes nao tem a senha redefinida.
+O arquivo [supabase/seed.sql](../supabase/seed.sql) fornece os times e dados mock necessarios para validar a selecao e o isolamento. O comando `npm run seed:test-users` cria, de forma idempotente, `admin@admin.com` e um membro por time (Frontend, Backend e Plataforma), atribuindo os papeis e associacoes. O provisionamento fica em [supabase/scripts/seed-test-users.mjs](../supabase/scripts/seed-test-users.mjs). Senhas aleatorias de contas novas sao mantidas somente em `.local/test-user-credentials.json`, que e ignorado pelo Git; contas existentes nao tem a senha redefinida.
 
 | Time | ID fixo | Regras | Reviews | ADRs |
 | --- | --- | ---: | ---: | ---: |

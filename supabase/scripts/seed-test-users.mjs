@@ -1,12 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const envPath = path.join(repoRoot, ".env");
-const credentialsPath = path.join(repoRoot, "apps", "web", ".test-user-credentials.json");
+const credentialsPath = path.join(repoRoot, ".local", "test-user-credentials.json");
 
 function loadEnvFile(contents) {
   for (const line of contents.split(/\r?\n/)) {
@@ -112,6 +112,7 @@ for (const fixture of fixtures) {
       generatedAt: new Date().toISOString(),
       accounts: [...savedByEmail.values()],
     };
+    await mkdir(path.dirname(credentialsPath), { recursive: true });
     await writeFile(credentialsPath, `${JSON.stringify(savedCredentials, null, 2)}\n`, {
       encoding: "utf8",
       mode: 0o600,
