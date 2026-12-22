@@ -50,6 +50,7 @@ export function RulesPage() {
   const [formRule, setFormRule] = useState("");
   const [formCategory, setFormCategory] = useState<RuleCategory>("style");
   const [formSeverity, setFormSeverity] = useState<RuleSeverity>("warning");
+  const [formActive, setFormActive] = useState(true);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -69,6 +70,7 @@ export function RulesPage() {
     setFormRule("");
     setFormCategory("style");
     setFormSeverity("warning");
+    setFormActive(true);
     dispatch(openModal(null));
   }
 
@@ -79,6 +81,7 @@ export function RulesPage() {
       setFormRule(rule.rule);
       setFormCategory(rule.category);
       setFormSeverity(rule.severity);
+      setFormActive(rule.active);
       dispatch(openModal(id));
     }
   }
@@ -99,6 +102,7 @@ export function RulesPage() {
         rule: formRule.trim(),
         category: formCategory,
         severity: formSeverity,
+        active: formActive,
       };
       const { error } = editingRuleId
         ? await supabase
@@ -356,6 +360,28 @@ export function RulesPage() {
                   </SelectContent>
                 </Select>
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="rule-status" className="text-gray-300">
+                Status
+              </Label>
+              <Select
+                value={formActive ? "active" : "inactive"}
+                onValueChange={(value) => setFormActive(value === "active")}
+              >
+                <SelectTrigger
+                  id="rule-status"
+                  aria-label="Status da regra"
+                  className="border-gray-700 bg-gray-800 text-white"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="border-gray-700 bg-gray-900">
+                  <SelectItem value="active">Ativa</SelectItem>
+                  <SelectItem value="inactive">Inativa</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

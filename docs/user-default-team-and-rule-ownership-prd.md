@@ -49,6 +49,7 @@ Este documento complementa o [PRD de acesso por usuario e administracao de times
 - Toda regra criada durante uma sessao autenticada fica vinculada ao ID e ao e-mail do criador, definidos pelo banco.
 - Administradores podem criar, editar e excluir regras de qualquer time.
 - Membros podem criar regras nos times associados e editar ou excluir somente as regras que criaram.
+- O criador pode definir a regra como ativa ou inativa na criacao e alterar esse status ao edita-la.
 - Membros podem consultar as demais regras dos seus times, mas nao podem modifica-las.
 - Regras de seed ou registros antigos sem criador devem pertencer ao administrador, nunca a um membro.
 - O criador de uma regra nao pode ser alterado pelo cliente em uma atualizacao.
@@ -62,6 +63,7 @@ Este documento complementa o [PRD de acesso por usuario e administracao de times
 5. Administradores conseguem executar CRUD em qualquer regra.
 6. Regras de seed sem autor sao atribuídas a um administrador e nao ficam editaveis por membros.
 7. Uma tentativa de alterar `created_by` ou `created_by_email` durante update e ignorada pelo trigger do banco.
+8. O status ativo/inativo pode ser definido na criacao e alterado na edicao da regra.
 
 ### RLS
 
