@@ -7,8 +7,9 @@ const ruleCategorySchema = z.enum([
   "architecture",
   "security",
   "performance",
+  "",
 ]);
-const ruleSeveritySchema = z.enum(["error", "warning", "info"]);
+const ruleSeveritySchema = z.enum(["error", "warning", "info", ""]);
 const ruleLimitSchema = z.number().int().min(1).max(50).default(20);
 const getTeamReviewRulesInputSchema = {
   team_id: z
@@ -18,12 +19,12 @@ const getTeamReviewRulesInputSchema = {
   category: ruleCategorySchema
     .optional()
     .describe(
-      "Filtra as regras ativas pela categoria informada. Valores aceitos: style, architecture, security ou performance. Se omitida, retorna regras de todas as categorias."
+      "Filtra as regras ativas pela categoria informada. Valores aceitos: style, architecture, security ou performance. Se omitida ou vazia, retorna regras de todas as categorias."
     ),
   severity: ruleSeveritySchema
     .optional()
     .describe(
-      "Filtra as regras ativas pela severidade. error = must fix (correção obrigatória); warning = should fix (deve ser corrigido); info = good to have (melhoria desejável). Se omitida, retorna regras de todas as severidades."
+      "Filtra as regras ativas pela severidade. error = must fix (correção obrigatória); warning = should fix (deve ser corrigido); info = good to have (melhoria desejável). Se omitida ou vazia, retorna regras de todas as severidades."
     ),
   limit: ruleLimitSchema.describe(
     "Número máximo de regras retornadas, entre 1 e 50. Padrão: 20."
@@ -56,11 +57,11 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
       const teamRules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
       const activeRules = teamRules.filter((rule) => rule.active);
       const categoryFilteredRules =
-        category === undefined
+        category === undefined || category === ""
           ? activeRules
           : activeRules.filter((rule) => rule.category === category);
       const severityFilteredRules =
-        severity === undefined
+        severity === undefined || severity === ""
           ? categoryFilteredRules
           : categoryFilteredRules.filter((rule) => rule.severity === severity);
       const limitedRules = severityFilteredRules.slice(0, limit);
