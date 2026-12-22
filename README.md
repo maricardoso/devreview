@@ -81,12 +81,12 @@ Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0
 
 Tools disponíveis:
 
-- `devreview.list_rules`: lista as regras mockadas, com filtro opcional por categoria.
-- `get_team_review_rules`: recebe `team_id` (UUID) e retorna somente as regras ativas desse time, agrupadas por categoria e severidade. Para um UUID válido sem regras ativas, retorna agrupamento vazio.
-- `devreview.echo`: valida e devolve texto e metadados opcionais.
-- `devreview.get_team_context`: retorna o contexto mockado do time demo.
+- `devreview.list_rules`: lista regras mockadas, opcionalmente filtradas por categoria.
+- `get_team_review_rules`: lista regras ativas do time por UUID, com filtros opcionais por categoria e severidade e limite configurável.
+- `devreview.echo`: valida e devolve texto com metadados opcionais.
+- `devreview.get_team_context`: retorna a identidade e o resumo mockados do time demo.
 
-Para `get_team_review_rules`, use o `team_id` demo `11111111-1111-1111-1111-111111111111`. Os dados continuam locais; a tool não consulta o Supabase.
+Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos. As tools de regras e contexto usam dados mockados; nenhuma tool consulta o Supabase. O UUID do time demo é `11111111-1111-1111-1111-111111111111`.
 
 Para encerrar, volte ao terminal do Inspector e pressione `Ctrl+C`.
 
@@ -140,5 +140,5 @@ devreview/
 │   ├── web/          # Frontend React
 │   └── mcp-server/   # MCP Server (construído durante o curso)
 ├── supabase/         # Configuração, migrations e seed data
-└── docs/             # Documentação do projeto; materiais de curso continuam ignorados
+└── docs/             # Documentação versionada do projeto
 ```
