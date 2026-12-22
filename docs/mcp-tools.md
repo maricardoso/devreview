@@ -218,6 +218,35 @@ Exemplo de resposta:
 }
 ```
 
+## `get_review_metrics`
+
+Obtém no Supabase o histórico de revisões do time em um período configurável. Retorna o total de revisões, a média de problemas por revisão e os três repositórios com mais revisões.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | ID do time na tabela `teams`. |
+| `days` | inteiro de 7 a 90 | Não | Período analisado em dias; padrão `30`. |
+
+### Resposta
+
+Objeto JSON com `team_id`, `period_days`, `period_start`, `period_end`, `total_reviews`, `average_issues_per_review` e `top_repositories`.
+
+Exemplo:
+
+```json
+{
+  "team_id": "11111111-1111-1111-1111-111111111111",
+  "period_days": 30,
+  "period_start": "2026-12-01T12:20:27.404Z",
+  "period_end": "2026-12-22T12:20:27.404Z",
+  "total_reviews": 0,
+  "average_issues_per_review": 0,
+  "top_repositories": []
+}
+```
+
 ## Validação e erros
 
 Os schemas rejeitam argumentos inválidos antes da execução: categoria fora dos valores aceitos, UUID inválido, limite fora do intervalo ou texto vazio. Os detalhes e as mensagens de validação são definidos nos schemas Zod de cada tool.

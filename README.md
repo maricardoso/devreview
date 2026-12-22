@@ -87,6 +87,7 @@ Tools disponíveis:
 - `search_team_adrs`: busca ADRs aceitas do time pelo título ou pela decisão.
 - `devreview.test_echo`: tool de diagnóstico para testar a integração MCP; devolve o texto normalizado e os metadados informados sem acessar o banco.
 - `devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
+- `get_review_metrics`: retorna métricas de revisões do time no período informado.
 
 Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos.
 

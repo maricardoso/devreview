@@ -3,10 +3,12 @@ import { registerAdrTools } from "./tools/adrs.js";
 import { registerReviewRulesTools } from "./tools/review-rules.js";
 import { registerEchoTool } from "./tools/echo.js";
 import { registerGetTeamContextTool } from "./tools/get-team-context.js";
+import { registerGetReviewMetricsTool } from "./tools/metrics.js";
 
 export function registerTools(server: McpServer): void {
   registerAdrTools(server);
   registerReviewRulesTools(server);
   registerEchoTool(server);
   registerGetTeamContextTool(server);
+  registerGetReviewMetricsTool(server);
 }
