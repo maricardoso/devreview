@@ -81,3 +81,17 @@ Antes de habilitar RLS, deve ser decidido se os dados dos times sao publicos. Se
 - Selecionar um time e verificar que as quatro telas mostram apenas os dados retornados para seu ID.
 - Trocar de time e confirmar que os dados e erros da selecao anterior nao ficam visiveis.
 - Confirmar que falhas ao listar times ou carregar dados sao exibidas na interface.
+
+## 8. Seed de validacao
+
+O arquivo [supabase/seed.sql](../supabase/seed.sql) deve manter o time Frontend e incluir os times mock Backend e Plataforma, cada um com regras, historico de reviews e ADRs proprios.
+
+| Time | ID fixo | Regras | Reviews | ADRs |
+| --- | --- | ---: | ---: | ---: |
+| Frontend | `11111111-1111-1111-1111-111111111111` | 8 | 6 | 5 |
+| Backend | `22222222-2222-2222-2222-222222222222` | 3 | 2 | 2 |
+| Plataforma | `33333333-3333-3333-3333-333333333333` | 3 | 1 | 1 |
+
+Esses dados permitem verificar que a selecao troca os resultados entre times. Sao fixtures de desenvolvimento/teste e nao devem ser usados como dados de producao.
+
+O seed deve poder ser executado novamente sem duplicar registros: usar o ID fixo para times e verificar a existencia por `(team_id, rule)`, `(team_id, pr_url)` e `(team_id, title)` para regras, reviews e ADRs, respectivamente.
