@@ -112,6 +112,47 @@ Exemplo de resposta:
 }
 ```
 
+## `search_team_adrs`
+
+Busca ADRs aceitas do time indicado, correspondentes ao termo no título ou na decisão. Use quando um PR envolver questões arquiteturais, como gerenciamento de estado, autenticação ou cache. ADRs propostas ou obsoletas não são incluídas.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | ID do time na tabela `teams`. |
+| `keyword` | string com pelo menos 2 caracteres | Sim | Termo buscado no título e na decisão da ADR. |
+
+`team_id` precisa ser um UUID válido. Em caso de erro na consulta ao Supabase, a tool retorna um erro.
+
+### Resposta
+
+Objeto JSON com `adrs` (array contendo `title`, `decision` e `status`) e `count`.
+
+Exemplo de chamada:
+
+```json
+{
+  "team_id": "550e8400-e29b-41d4-a716-446655440000",
+  "keyword": "cache"
+}
+```
+
+Exemplo de resposta:
+
+```json
+{
+  "adrs": [
+    {
+      "title": "Estratégia de cache para resultados de review",
+      "decision": "Usar hash do diff do PR como chave de cache.",
+      "status": "accepted"
+    }
+  ],
+  "count": 1
+}
+```
+
 ## `devreview.echo`
 
 Valida e devolve texto com metadados opcionais, para demonstrar entradas e validação.

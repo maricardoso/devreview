@@ -84,6 +84,7 @@ Tools disponíveis:
 - `devreview.list_teams_with_rules`: lista somente os UUIDs de times com regras cadastradas no Supabase.
 - `devreview.list_rules`: lista regras do Supabase para um time, opcionalmente filtradas por categoria.
 - `get_team_review_rules`: lista regras ativas do time por UUID, com filtro opcional por categoria, ordenadas por severidade e com limite configurável.
+- `search_team_adrs`: busca ADRs aceitas do time pelo título ou pela decisão.
 - `devreview.echo`: valida e devolve texto com metadados opcionais.
 - `devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
 
