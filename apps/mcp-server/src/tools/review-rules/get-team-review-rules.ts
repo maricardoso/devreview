@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { MOCK_RULES } from "../data/mocks.js";
+import { MOCK_RULES } from "../../data/mocks.js";
 
 const ruleCategorySchema = z.enum([
   "style",
@@ -30,12 +30,47 @@ const getTeamReviewRulesInputSchema = {
     "Número máximo de regras retornadas, entre 1 e 50. Padrão: 20."
   ),
 };
-type GetTeamReviewRulesInput = {
+export type GetTeamReviewRulesInput = {
   team_id: z.infer<typeof getTeamReviewRulesInputSchema.team_id>;
   category?: z.infer<typeof ruleCategorySchema>;
   severity?: z.infer<typeof ruleSeveritySchema>;
   limit?: z.input<typeof ruleLimitSchema>;
 };
+
+export function getTeamReviewRules({
+  team_id,
+  category,
+  severity,
+  limit = 20,
+}: GetTeamReviewRulesInput) {
+  const teamRules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
+  const activeRules = teamRules.filter((rule) => rule.active);
+  const categoryFilteredRules =
+    category === undefined || category === ""
+      ? activeRules
+      : activeRules.filter((rule) => rule.category === category);
+  const severityFilteredRules =
+    severity === undefined || severity === ""
+      ? categoryFilteredRules
+      : categoryFilteredRules.filter((rule) => rule.severity === severity);
+  const limitedRules = severityFilteredRules.slice(0, limit);
+  const rulesByCategory: Record<
+    string,
+    Record<string, (typeof limitedRules)[number][]>
+  > = {};
+
+  for (const rule of limitedRules) {
+    const categoryRules = (rulesByCategory[rule.category] ??= {});
+    const severityRules = (categoryRules[rule.severity] ??= []);
+    severityRules.push(rule);
+  }
+
+  return {
+    team_id,
+    count: limitedRules.length,
+    rules_by_category: rulesByCategory,
+  };
+}
 
 export function registerGetTeamReviewRulesTool(server: McpServer): void {
   server.registerTool(
@@ -46,52 +81,13 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
         "Busca as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los, e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Agrupa o resultado por categoria e severidade.",
       inputSchema: getTeamReviewRulesInputSchema,
     },
-    async ({
-      team_id,
-      category,
-      severity,
-      limit = 20,
-    }: GetTeamReviewRulesInput) => {
-      const noJsonReplacer = null;
-      const prettyPrintIndentationSpaces = 2;
-      const teamRules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
-      const activeRules = teamRules.filter((rule) => rule.active);
-      const categoryFilteredRules =
-        category === undefined || category === ""
-          ? activeRules
-          : activeRules.filter((rule) => rule.category === category);
-      const severityFilteredRules =
-        severity === undefined || severity === ""
-          ? categoryFilteredRules
-          : categoryFilteredRules.filter((rule) => rule.severity === severity);
-      const limitedRules = severityFilteredRules.slice(0, limit);
-      const rulesByCategory: Record<
-        string,
-        Record<string, (typeof limitedRules)[number][]>
-      > = {};
-
-      for (const rule of limitedRules) {
-        const categoryRules = (rulesByCategory[rule.category] ??= {});
-        const severityRules = (categoryRules[rule.severity] ??= []);
-        severityRules.push(rule);
-      }
-
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(
-              {
-                team_id,
-                count: limitedRules.length,
-                rules_by_category: rulesByCategory,
-              },
-              noJsonReplacer,
-              prettyPrintIndentationSpaces
-            ),
-          },
-        ],
-      };
-    }
+    async (input: GetTeamReviewRulesInput) => ({
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(getTeamReviewRules(input), null, 2),
+        },
+      ],
+    })
   );
 }
