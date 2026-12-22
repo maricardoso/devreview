@@ -6,6 +6,12 @@ Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junt
 
 Os títulos exibidos pelos clientes MCP usam prefixos para agrupar as tools por finalidade: `[ADR]` para decisões arquiteturais, `[Review]` para revisões e suas regras, `[Config]` para contexto do time e `[Dev]` para diagnóstico.
 
+## Cache e timeout
+
+As consultas externas do servidor MCP são limitadas por timeout de 10 segundos. Quando o prazo expira, a tool retorna uma falha explícita.
+
+As buscas de ADRs aceitas usam a tabela `review_cache` com TTL de 24 horas. A chave combina o tipo de consulta, o ID do time e o termo normalizado. Entradas vencidas são ignoradas e novas consultas podem substituir o resultado no cache.
+
 ## `devreview.list_teams_with_rules`
 
 Lista o UUID e o nome dos times que possuem regras cadastradas em `review_rules`, incluindo regras ativas e inativas. Não recebe argumentos. Use os UUIDs retornados nas tools de consulta de times e regras.

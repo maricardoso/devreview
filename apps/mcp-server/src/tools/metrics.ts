@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { getSupabase } from "../db/supabase.js";
+import { withTimeout } from "../db/timeout.js";
 
 const getReviewMetricsDaysSchema = z
   .number()
@@ -38,13 +39,15 @@ export async function getReviewMetrics({
   const startDate = new Date(now);
   startDate.setUTCDate(startDate.getUTCDate() - days);
 
-  const { data, error } = await getSupabase()
-    .from("review_history")
-    .select("repo, issues_found, reviewed_at")
-    .eq("team_id", team_id)
-    .gte("reviewed_at", startDate.toISOString())
-    .lte("reviewed_at", now.toISOString())
-    .order("reviewed_at", { ascending: false });
+  const { data, error } = await withTimeout(
+    getSupabase()
+      .from("review_history")
+      .select("repo, issues_found, reviewed_at")
+      .eq("team_id", team_id)
+      .gte("reviewed_at", startDate.toISOString())
+      .lte("reviewed_at", now.toISOString())
+      .order("reviewed_at", { ascending: false })
+  );
 
   if (error) {
     throw new Error(`Falha ao buscar métricas de review: ${error.message}`);

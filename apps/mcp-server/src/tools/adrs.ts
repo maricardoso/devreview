@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { getSupabase } from "../db/supabase.js";
+import { createCacheKey, getCachedResult, setCachedResult } from "../db/cache.js";
+import { withTimeout } from "../db/timeout.js";
 
 const searchTeamAdrsInputSchema = {
   team_id: z
@@ -66,21 +68,32 @@ export async function searchTeamAdrs({
   team_id,
   keyword,
 }: SearchTeamAdrsInput) {
-  const { data, error } = await getSupabase()
-    .from("adrs")
-    .select("title, decision, status")
-    .eq("team_id", team_id)
-    .eq("status", "accepted")
-    .or(`title.ilike.%${keyword}%,decision.ilike.%${keyword}%`);
+  const cacheType = "accepted_team_adrs";
+  const cacheKey = createCacheKey(cacheType, team_id, keyword);
+  const cached = await withTimeout(
+    getCachedResult<{ adrs: unknown[]; count: number }>(cacheKey, cacheType, team_id)
+  );
+  if (cached) return cached;
+
+  const { data, error } = await withTimeout(
+    getSupabase()
+      .from("adrs")
+      .select("title, decision, status")
+      .eq("team_id", team_id)
+      .eq("status", "accepted")
+      .or(`title.ilike.%${keyword}%,decision.ilike.%${keyword}%`)
+  );
 
   if (error) {
     throw new Error(`Falha ao buscar ADRs: ${error.message}`);
   }
 
-  return {
+  const result = {
     adrs: data ?? [],
     count: data?.length ?? 0,
   };
+  await setCachedResult(cacheKey, cacheType, team_id, result);
+  return result;
 }
 
 export async function createAdr(input: CreateAdrInput) {
