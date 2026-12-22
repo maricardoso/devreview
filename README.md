@@ -29,6 +29,8 @@ npm run dev
 
 O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz e usa a secret key para consultar o Supabase. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
+Por enquanto, a migration `grant_web_anon_read_access` concede somente leitura ?s tabelas usadas pelo frontend, sem habilitar RLS. Como o papel `anon` pode ler todas as linhas dessas tabelas, qualquer pessoa com a publishable key pode consultar os dados; o filtro de time do frontend n?o restringe o acesso no banco. Use esta configura??o apenas enquanto os dados forem p?blicos/de demonstra??o.
+
 O app abre em `http://localhost:5173`.
 
 ## Comandos disponíveis na raiz
