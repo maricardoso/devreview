@@ -9,6 +9,7 @@ const ruleCategorySchema = z.enum([
   "performance",
 ]);
 const ruleSeveritySchema = z.enum(["error", "warning", "info"]);
+const ruleLimitSchema = z.number().int().min(1).max(50).default(20);
 const getTeamReviewRulesInputSchema = {
   team_id: z
     .string()
@@ -24,11 +25,15 @@ const getTeamReviewRulesInputSchema = {
     .describe(
       "Filtra as regras ativas pela severidade. error = must fix (correção obrigatória); warning = should fix (deve ser corrigido); info = good to have (melhoria desejável). Se omitida, retorna regras de todas as severidades."
     ),
+  limit: ruleLimitSchema.describe(
+    "Número máximo de regras retornadas, entre 1 e 50. Padrão: 20."
+  ),
 };
 type GetTeamReviewRulesInput = {
   team_id: z.infer<typeof getTeamReviewRulesInputSchema.team_id>;
   category?: z.infer<typeof ruleCategorySchema>;
   severity?: z.infer<typeof ruleSeveritySchema>;
+  limit?: z.input<typeof ruleLimitSchema>;
 };
 
 export function registerGetTeamReviewRulesTool(server: McpServer): void {
@@ -37,23 +42,32 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
     {
       title: "Obter regras de review do time",
       description:
-        "Busca as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los. Agrupa o resultado por categoria e severidade; sem filtros, retorna todas as regras ativas do time.",
+        "Busca as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los, e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Agrupa o resultado por categoria e severidade.",
       inputSchema: getTeamReviewRulesInputSchema,
     },
-    async ({ team_id, category, severity }: GetTeamReviewRulesInput) => {
-      const rules = MOCK_RULES.filter(
-        (rule) =>
-          rule.teamId === team_id &&
-          rule.active &&
-          (category === undefined || rule.category === category) &&
-          (severity === undefined || rule.severity === severity)
-      );
+    async ({
+      team_id,
+      category,
+      severity,
+      limit = 20,
+    }: GetTeamReviewRulesInput) => {
+      const teamRules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
+      const activeRules = teamRules.filter((rule) => rule.active);
+      const categoryFilteredRules =
+        category === undefined
+          ? activeRules
+          : activeRules.filter((rule) => rule.category === category);
+      const severityFilteredRules =
+        severity === undefined
+          ? categoryFilteredRules
+          : categoryFilteredRules.filter((rule) => rule.severity === severity);
+      const limitedRules = severityFilteredRules.slice(0, limit);
       const rulesByCategory: Record<
         string,
-        Record<string, (typeof rules)[number][]>
+        Record<string, (typeof limitedRules)[number][]>
       > = {};
 
-      for (const rule of rules) {
+      for (const rule of limitedRules) {
         const categoryRules = (rulesByCategory[rule.category] ??= {});
         const severityRules = (categoryRules[rule.severity] ??= []);
         severityRules.push(rule);
@@ -66,7 +80,7 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
             text: JSON.stringify(
               {
                 team_id,
-                count: rules.length,
+                count: limitedRules.length,
                 rules_by_category: rulesByCategory,
               },
               null,
