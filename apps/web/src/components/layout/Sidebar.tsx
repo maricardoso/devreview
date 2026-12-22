@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, ListChecks, History, BookOpen, GitPullRequest, Settings } from "lucide-react";
+import { LayoutDashboard, ListChecks, History, BookOpen, GitPullRequest, Settings, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/auth/AuthContext";
 
@@ -8,6 +8,7 @@ const navItems = [
   { to: "/regras", label: "Regras de Review", icon: ListChecks, end: false },
   { to: "/historico", label: "Histórico", icon: History, end: false },
   { to: "/adrs", label: "ADRs", icon: BookOpen, end: false },
+  { to: "/configuracoes", label: "Minhas configurações", icon: Settings2, end: false },
 ];
 
 export function Sidebar() {

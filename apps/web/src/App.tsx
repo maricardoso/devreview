@@ -6,6 +6,7 @@ import { RulesPage } from "@/pages/RulesPage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { AdrsPage } from "@/pages/AdrsPage";
 import { AdminPage } from "@/pages/AdminPage";
+import { UserSettingsPage } from "@/pages/UserSettingsPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
             <Route path="/historico" element={<HistoryPage />} />
             <Route path="/adrs" element={<AdrsPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/configuracoes" element={<UserSettingsPage />} />
           </Routes>
         </AppLayout>
       </AuthProvider>
