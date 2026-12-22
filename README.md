@@ -51,6 +51,27 @@ O arquivo `.mcp.json` na raiz é a fonte única da configuração MCP do projeto
 
 O formato `.vscode/mcp.json` (`servers`) é legado para o harness Local e não é necessário para o Copilot atual. O `.mcp.json` permanece ignorado pelo Git, portanto a configuração é local a este clone e não altera as configurações globais nem o servidor `devreview-mcp` do MCP Inspector. Não adicione tokens ou senhas a arquivos versionados. Consulte a [documentação do Supabase MCP](https://supabase.com/docs/guides/ai-tools/mcp) e a [documentação do VS Code MCP](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) para detalhes.
 
+### Limitar as ferramentas do GitHub MCP
+
+O GitHub MCP pode disponibilizar muitas ferramentas ao mesmo tempo. Quando todas são apresentadas junto às ferramentas do DevReview, o agente precisa escolher entre um conjunto maior de opções, mesmo que a tarefa envolva apenas repositórios e pull requests. É possível reduzir esse conjunto filtrando as ferramentas diretamente na URL do servidor.
+
+No `.mcp.json` local, configure o servidor `github` assim:
+
+```json
+"github": {
+  "type": "http",
+  "url": "https://api.githubcopilot.com/mcp/x/repos/readonly/x/pull_requests",
+  "headers": {
+    "Authorization": "Bearer ${GITHUB_PAT}",
+    "X-MCP-Toolsets": "all"
+  }
+}
+```
+
+Esse endpoint restringe as ferramentas disponibilizadas aos recursos de repositórios e pull requests em modo somente leitura. Defina `GITHUB_PAT` no ambiente local antes de iniciar a conexão e nunca inclua o token no repositório. Como o `.mcp.json` é ignorado pelo Git, essa alteração afeta apenas este clone.
+
+Depois de salvar a configuração, desconecte e reconecte o servidor GitHub MCP no VS Code para carregar novamente a lista de ferramentas. Se a lista não atualizar, feche e reabra o VS Code e confira a quantidade de ferramentas disponibilizadas ao agente.
+
 ## Executar apenas o frontend (`apps/web`)
 
 Na raiz do repositório, pelo Prompt de Comando:
