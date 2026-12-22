@@ -15,8 +15,9 @@ export type ListTeamPullRequestsInput = {
   team_id: z.infer<typeof listTeamPullRequestsInputSchema.team_id>;
 };
 
+/** Lists all pull requests recorded in the team's review history. */
 export async function listTeamPullRequests({
-  team_id,
+  team_id: teamId,
 }: ListTeamPullRequestsInput) {
   const pullRequests = [];
   let from = 0;
@@ -27,7 +28,7 @@ export async function listTeamPullRequests({
       .select(
         "pr_url, pr_number, repo, issues_found, reviewed_at, review_summary"
       )
-      .eq("team_id", team_id)
+      .eq("team_id", teamId)
       .order("reviewed_at", { ascending: false })
       .order("id", { ascending: true })
       .range(from, from + pageSize - 1);
@@ -42,12 +43,13 @@ export async function listTeamPullRequests({
   }
 
   return {
-    team_id,
+    team_id: teamId,
     count: pullRequests.length,
     pull_requests: pullRequests,
   };
 }
 
+/** Registers the tool for listing pull requests recorded for a team. */
 export function registerListTeamPullRequestsTool(server: McpServer): void {
   server.registerTool(
     "list_team_pull_requests",
