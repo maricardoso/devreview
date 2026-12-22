@@ -139,8 +139,8 @@ Exemplo de chamada:
 
 ```json
 {
-  "team_id": "550e8400-e29b-41d4-a716-446655440000",
-  "keyword": "cache"
+  "team_id": "11111111-1111-1111-1111-111111111111",
+  "keyword": "redux"
 }
 ```
 
@@ -150,8 +150,8 @@ Exemplo de resposta:
 {
   "adrs": [
     {
-      "title": "Estratégia de cache para resultados de review",
-      "decision": "Usar hash do diff do PR como chave de cache.",
+      "title": "Adoção de Redux Toolkit para gerenciamento de estado",
+      "decision": "Usar Redux Toolkit como solução padrão de estado global, com slices organizados por domínio de negócio.",
       "status": "accepted"
     }
   ],

@@ -47,7 +47,7 @@ export function registerAdrTools(server: McpServer): void {
     {
       title: "Buscar ADRs do time",
       description:
-        "Busca no Supabase ADRs aceitas do time identificado por team_id, correspondentes ao termo no título ou na decisão. Use quando um PR envolver questões arquiteturais, como gerenciamento de estado, autenticação ou cache.",
+        "Busca no Supabase ADRs aceitas do time identificado por team_id, correspondentes ao termo no título ou na decisão. Use quando um PR envolver uma decisão arquitetural já aceita.",
       inputSchema: searchTeamAdrsInputSchema,
     },
     async (input: SearchTeamAdrsInput) => {
