@@ -22,7 +22,7 @@ const getTeamReviewRulesInputSchema = {
   severity: ruleSeveritySchema
     .optional()
     .describe(
-      "Filtra as regras ativas pela severidade informada. Valores aceitos: error, warning ou info. Se omitida, retorna regras de todas as severidades."
+      "Filtra as regras ativas pela severidade. error = must fix (correção obrigatória); warning = should fix (deve ser corrigido); info = good to have (melhoria desejável). Se omitida, retorna regras de todas as severidades."
     ),
 };
 type GetTeamReviewRulesInput = {
