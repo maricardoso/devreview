@@ -39,6 +39,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   const preferenceLoadedForUser = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!loading && !user && window.location.pathname !== "/") {
+      navigate("/", { replace: true });
+    }
+  }, [loading, navigate, user]);
+
+  useEffect(() => {
     if (user && role) {
       let active = true;
       setTeamsLoadedForUserId(null);
@@ -126,6 +132,10 @@ export function AppLayout({ children }: AppLayoutProps) {
     try {
       setSignOutError(null);
       await signOut();
+      dispatch(clearTeams());
+      dispatch(clearRules());
+      dispatch(clearHistory());
+      dispatch(clearAdrs());
       navigate("/", { replace: true });
     } catch (error) {
       setSignOutError(

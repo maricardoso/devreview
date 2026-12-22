@@ -24,6 +24,7 @@ export function LoginPage() {
     try {
       if (mode === "signIn") {
         await signIn(email, password);
+        window.history.replaceState(null, "", "/");
       } else {
         setMessage(await signUp(email, password));
       }

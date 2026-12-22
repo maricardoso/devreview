@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TeamSelector } from "./TeamSelector";
 import { useAuth } from "@/auth/AuthContext";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 interface HeaderProps {
   title: string;
@@ -10,12 +11,14 @@ interface HeaderProps {
 
 export function Header({ title, action }: HeaderProps) {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
   async function handleSignOut() {
     try {
       setSignOutError(null);
       await signOut();
+      navigate("/", { replace: true });
     } catch (error) {
       setSignOutError(
         error instanceof Error ? error.message : "Não foi possível encerrar a sessão."
