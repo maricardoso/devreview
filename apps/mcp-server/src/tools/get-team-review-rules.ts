@@ -51,6 +51,8 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
       severity,
       limit = 20,
     }: GetTeamReviewRulesInput) => {
+      const noJsonReplacer = null;
+      const prettyPrintIndentationSpaces = 2;
       const teamRules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
       const activeRules = teamRules.filter((rule) => rule.active);
       const categoryFilteredRules =
@@ -83,8 +85,8 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
                 count: limitedRules.length,
                 rules_by_category: rulesByCategory,
               },
-              null,
-              2
+              noJsonReplacer,
+              prettyPrintIndentationSpaces
             ),
           },
         ],
