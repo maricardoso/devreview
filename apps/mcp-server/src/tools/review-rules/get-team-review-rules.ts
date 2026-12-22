@@ -30,11 +30,6 @@ const getTeamReviewRulesInputSchema = {
     .describe(
       "Filtra as regras ativas pela categoria informada. Valores aceitos: style, architecture, security ou performance. Se omitida ou vazia, retorna regras de todas as categorias."
     ),
-  severity: ruleSeveritySchema
-    .optional()
-    .describe(
-      "Filtra as regras ativas pela severidade. error = must fix (correção obrigatória); warning = should fix (deve ser corrigido); info = good to have (melhoria desejável). Se omitida ou vazia, retorna regras de todas as severidades."
-    ),
   limit: ruleLimitSchema.describe(
     "Número máximo de regras retornadas, entre 1 e 50. Padrão: 20."
   ),
@@ -42,14 +37,12 @@ const getTeamReviewRulesInputSchema = {
 export type GetTeamReviewRulesInput = {
   team_id: z.infer<typeof getTeamReviewRulesInputSchema.team_id>;
   category?: z.infer<typeof ruleCategorySchema>;
-  severity?: z.infer<typeof ruleSeveritySchema>;
   limit?: z.input<typeof ruleLimitSchema>;
 };
 
 export async function getTeamReviewRules({
   team_id,
   category,
-  severity,
   limit = 20,
 }: GetTeamReviewRulesInput) {
   let query = getSupabase()
@@ -61,7 +54,6 @@ export async function getTeamReviewRules({
     .limit(limit);
 
   if (category) query = query.eq("category", category);
-  if (severity) query = query.eq("severity", severity);
 
   const { data, error } = await query;
   if (error) {
@@ -101,7 +93,7 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
     {
       title: "Obter regras de review do time",
       description:
-        "Busca no Supabase as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los, e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Agrupa o resultado por categoria e severidade.",
+        "Busca no Supabase as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Ordena as regras por severidade e agrupa o resultado por categoria e severidade.",
       inputSchema: getTeamReviewRulesInputSchema,
     },
     async (input: GetTeamReviewRulesInput) => {

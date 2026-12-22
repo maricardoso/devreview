@@ -71,10 +71,9 @@ Retorna as regras ativas do time indicado, agrupadas por categoria e severidade.
 |---|---|---:|---|
 | `team_id` | UUID | Sim | ID do time na tabela `teams`. |
 | `category` | `style \| architecture \| security \| performance \| ""` | Não | Filtra pela categoria. Omitido ou vazio significa todas as categorias. |
-| `severity` | `error \| warning \| info \| ""` | Não | Filtra pela severidade. Omitido ou vazio significa todas as severidades. |
 | `limit` | inteiro de 1 a 50 | Não | Quantidade máxima de regras; padrão `20`. |
 
-`team_id` precisa ser um UUID válido. Para um time sem regras ativas correspondentes aos filtros, a tool retorna `count: 0` e `rules_by_category: {}`. Regras inativas nunca são incluídas.
+`team_id` precisa ser um UUID válido. As regras são ordenadas por severidade. Para um time sem regras ativas correspondentes aos filtros, a tool retorna `count: 0` e `rules_by_category: {}`. Regras inativas nunca são incluídas.
 
 ### Resposta
 
@@ -86,7 +85,6 @@ Exemplo de chamada:
 {
   "team_id": "550e8400-e29b-41d4-a716-446655440000",
   "category": "security",
-  "severity": "error",
   "limit": 10
 }
 ```
@@ -175,4 +173,4 @@ Exemplo de resposta:
 
 ## Validação e erros
 
-Os schemas rejeitam argumentos inválidos antes da execução: categoria ou severidade fora dos valores aceitos, UUID inválido, limite fora do intervalo ou texto vazio. Os detalhes e as mensagens de validação são definidos nos schemas Zod de cada tool.
+Os schemas rejeitam argumentos inválidos antes da execução: categoria fora dos valores aceitos, UUID inválido, limite fora do intervalo ou texto vazio. Os detalhes e as mensagens de validação são definidos nos schemas Zod de cada tool.
