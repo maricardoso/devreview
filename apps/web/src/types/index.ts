@@ -49,9 +49,12 @@ export interface ReviewHistory {
 
 export interface Adr {
   id: string;
+  team_id: string;
   title: string;
   context: string;
   decision: string;
   status: AdrStatus;
   created_at: string;
+  created_by: string | null;
+  created_by_email: string | null;
 }

@@ -98,3 +98,17 @@ from (
   limit 1
 ) as admin
 where created_by is null;
+
+-- ADRs antigas ou inseridas antes do provisionamento recebem autoria administrativa.
+update public.adrs
+set created_by = admin.user_id,
+    created_by_email = admin.email
+from (
+  select roles.user_id, users.email::text as email
+  from public.user_roles as roles
+  join auth.users as users on users.id = roles.user_id
+  where roles.role = 'admin'
+  order by users.email
+  limit 1
+) as admin
+where created_by is null;

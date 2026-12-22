@@ -57,7 +57,7 @@ const tabItems: { value: AdrStatus | "all"; label: string }[] = [
 
 export function AdrsPage() {
   const dispatch = useAppDispatch();
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const { items: adrs, statusFilter, fetchError } = useAppSelector((s) => s.adrs);
   const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -94,8 +94,15 @@ export function AdrsPage() {
     setDialogOpen(true);
   }
 
+  const canManageAdr = (adr: (typeof adrs)[number]) =>
+    role === "admin" || adr.created_by === user?.id;
+
   async function saveAdr() {
-    if (role !== "admin" || !selectedTeamId || !title.trim() || !context.trim() || !decision.trim()) {
+    const canSave =
+      role === "admin" ||
+      (role === "member" &&
+        (!editingId || adrs.find((adr) => adr.id === editingId)?.created_by === user?.id));
+    if (!role || !canSave || !selectedTeamId || !title.trim() || !context.trim() || !decision.trim()) {
       setActionError("Preencha título, contexto e decisão.");
       return;
     }
@@ -104,7 +111,6 @@ export function AdrsPage() {
     setActionError(null);
     try {
       const payload = {
-        team_id: selectedTeamId,
         title: title.trim(),
         context: context.trim(),
         decision: decision.trim(),
@@ -112,7 +118,10 @@ export function AdrsPage() {
       };
       const { error } = editingId
         ? await getSupabase().from("adrs").update(payload).eq("id", editingId)
-        : await getSupabase().from("adrs").insert(payload);
+        : await getSupabase().from("adrs").insert({
+            ...payload,
+            team_id: selectedTeamId,
+          });
       if (error) throw new Error(error.message);
       setDialogOpen(false);
       await dispatch(fetchAdrs(selectedTeamId)).unwrap();
@@ -126,8 +135,11 @@ export function AdrsPage() {
   }
 
   async function deleteAdr(id: string) {
+    const adr = adrs.find((item) => item.id === id);
     if (
-      role !== "admin" ||
+      !role ||
+      !adr ||
+      !canManageAdr(adr) ||
       !selectedTeamId ||
       !window.confirm("Excluir esta ADR permanentemente?")
     ) {
@@ -157,7 +169,7 @@ export function AdrsPage() {
     <div className="flex flex-col overflow-y-auto">
       <Header
         title="ADRs — Decisões de Arquitetura"
-        action={role === "admin" ? (
+        action={role ? (
           <Button size="sm" className="gap-2 bg-indigo-600 hover:bg-indigo-500" onClick={openNewAdr}>
             <Plus className="h-4 w-4" />
             Nova ADR
@@ -217,7 +229,7 @@ export function AdrsPage() {
                     {label}
                   </span>
                 </div>
-                {role === "admin" && (
+                {canManageAdr(adr) && (
                   <div className="mt-2 flex gap-1">
                     <Button
                       variant="ghost"
@@ -242,6 +254,9 @@ export function AdrsPage() {
                 {/* Date */}
                 <p className="mt-1 text-xs text-gray-600">
                   {formatDate(adr.created_at)}
+                </p>
+                <p className="mt-1 text-xs text-gray-500">
+                  Criada por: {adr.created_by_email ?? "Dados preexistentes"}
                 </p>
 
                 {/* Context */}

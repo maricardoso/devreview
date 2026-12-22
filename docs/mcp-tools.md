@@ -161,6 +161,54 @@ Exemplo de resposta:
 }
 ```
 
+## `create_adr`
+
+Cria uma ADR no time informado. O servidor usa `SUPABASE_SECRET_KEY`; em uma criacao sem usuario autenticado, o banco atribui a autoria ao administrador cadastrado.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | ID do time da ADR. |
+| `title` | string não vazia | Sim | Título da decisão. |
+| `context` | string não vazia | Sim | Contexto arquitetural. |
+| `decision` | string não vazia | Sim | Decisão registrada. |
+| `status` | `proposed \| accepted \| deprecated` | Não | Status inicial; padrão `proposed`. |
+
+### Resposta
+
+Objeto JSON com o campo `adr`, contendo o registro criado.
+
+## `update_adr`
+
+Atualiza uma ADR pelo UUID. Os campos `created_by` e `created_by_email` não podem ser alterados.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `id` | UUID | Sim | ID da ADR. |
+| `title` | string não vazia | Não | Novo título. |
+| `context` | string não vazia | Não | Novo contexto. |
+| `decision` | string não vazia | Não | Nova decisão. |
+| `status` | `proposed \| accepted \| deprecated` | Não | Novo status. |
+
+É necessário informar ao menos um campo além de `id`. A resposta contém o campo `adr` com o registro atualizado.
+
+## `delete_adr`
+
+Exclui permanentemente uma ADR pelo UUID.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `id` | UUID | Sim | ID da ADR. |
+
+### Resposta
+
+Objeto JSON com `deleted: true` e o `id` removido.
+
 ## `devreview.test_echo`
 
 Tool utilitária para confirmar a comunicação entre um cliente e o servidor MCP e demonstrar a validação do schema de entrada. Devolve os valores recebidos após a validação; não consulta nem altera dados do DevReview ou do Supabase. Não deve ser usada em fluxos de negócio.

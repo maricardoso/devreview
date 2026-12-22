@@ -126,6 +126,9 @@ Tools disponíveis:
 - `[Review] devreview.list_rules`: lista regras do Supabase para um time, opcionalmente filtradas por categoria.
 - `[Review] get_team_review_rules`: lista regras ativas do time por UUID, com filtro opcional por categoria, ordenadas por severidade e com limite configurável.
 - `[ADR] search_team_adrs`: busca ADRs aceitas do time pelo título ou pela decisão.
+- `[ADR] create_adr`: cria uma ADR em um time.
+- `[ADR] update_adr`: atualiza título, contexto, decisão ou status de uma ADR.
+- `[ADR] delete_adr`: exclui uma ADR pelo UUID.
 - `[Dev] devreview.test_echo`: tool de diagnóstico para testar a integração MCP; devolve o texto normalizado e os metadados informados sem acessar o banco.
 - `[Config] devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
 - `[Review] get_review_metrics`: retorna métricas de revisões do time no período informado.
