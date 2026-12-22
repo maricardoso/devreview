@@ -35,6 +35,8 @@ gh pr create --repo maricardoso/devreview --base main --head docs/minha-alteraca
 - Variáveis com prefixo `VITE_` ficam acessíveis no navegador. Nunca exponha `SUPABASE_SECRET_KEY` no frontend.
 - Não execute `supabase start` nem `supabase db reset`; o projeto usa o Supabase hospedado.
 - Mantenha configurações locais de MCP e credenciais fora do Git.
+- Ao adicionar uma tool MCP que consulta uma tabela do Supabase, crie uma migration que conceda `select` nessa tabela ao role `service_role` e mantenha `grant usage on schema public to service_role`.
+- Migrations que criem ou alterem tabelas usadas pelo MCP devem incluir os grants necessários. Não confie apenas no acesso herdado do papel ou em grants anteriores.
 
 ## Diretrizes de alteracao
 
