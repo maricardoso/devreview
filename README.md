@@ -29,6 +29,8 @@ npm run dev
 
 O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz e usa a secret key para consultar o Supabase. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
+No MCP server, `MCP_OPERATION_TIMEOUT_MS` define o timeout das operações em milissegundos (padrão `10000`) e `ADR_CACHE_TTL_HOURS` define o tempo de vida do cache de buscas de ADR em horas (padrão `24`). Ambos podem ser ajustados no `.env`.
+
 Por enquanto, a migration `grant_web_anon_read_access` concede somente leitura às tabelas usadas pelo frontend, sem habilitar RLS. Como o papel `anon` pode ler todas as linhas dessas tabelas, qualquer pessoa com a publishable key pode consultar os dados; o filtro de time do frontend não restringe o acesso no banco. Use esta configuração apenas enquanto os dados forem públicos/de demonstração.
 
 O app abre em `http://localhost:5173`.

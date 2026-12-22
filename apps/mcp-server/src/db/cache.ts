@@ -1,7 +1,18 @@
 import { createHash } from "node:crypto";
 import { getSupabase } from "./supabase.js";
 
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_CACHE_TTL_HOURS = 24;
+
+export function getCacheTtlMs(): number {
+  const configured = process.env.ADR_CACHE_TTL_HOURS;
+  if (!configured) return DEFAULT_CACHE_TTL_HOURS * 60 * 60 * 1000;
+
+  const ttlHours = Number(configured);
+  if (!Number.isInteger(ttlHours) || ttlHours < 1) {
+    throw new Error("ADR_CACHE_TTL_HOURS deve ser um inteiro maior ou igual a 1.");
+  }
+  return ttlHours * 60 * 60 * 1000;
+}
 
 export function createCacheKey(cacheType: string, teamId: string, input: string): string {
   return createHash("sha256")
@@ -44,7 +55,7 @@ export async function setCachedResult(
         cache_type: cacheType,
         team_id: teamId,
         result,
-        expires_at: new Date(now.getTime() + CACHE_TTL_MS).toISOString(),
+        expires_at: new Date(now.getTime() + getCacheTtlMs()).toISOString(),
         updated_at: now.toISOString(),
       },
       { onConflict: "cache_key" }
