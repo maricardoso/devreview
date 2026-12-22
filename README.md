@@ -81,13 +81,14 @@ Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0
 
 Tools disponíveis:
 
-- `devreview.list_teams_with_rules`: lista UUIDs e nomes dos times com regras cadastradas no Supabase.
-- `devreview.list_rules`: lista regras do Supabase para um time, opcionalmente filtradas por categoria.
-- `get_team_review_rules`: lista regras ativas do time por UUID, com filtro opcional por categoria, ordenadas por severidade e com limite configurável.
-- `search_team_adrs`: busca ADRs aceitas do time pelo título ou pela decisão.
-- `devreview.test_echo`: tool de diagnóstico para testar a integração MCP; devolve o texto normalizado e os metadados informados sem acessar o banco.
-- `devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
-- `get_review_metrics`: retorna métricas de revisões do time no período informado.
+- `[Config] devreview.list_teams_with_rules`: lista UUIDs e nomes dos times com regras cadastradas no Supabase.
+- `[Review] devreview.list_rules`: lista regras do Supabase para um time, opcionalmente filtradas por categoria.
+- `[Review] get_team_review_rules`: lista regras ativas do time por UUID, com filtro opcional por categoria, ordenadas por severidade e com limite configurável.
+- `[ADR] search_team_adrs`: busca ADRs aceitas do time pelo título ou pela decisão.
+- `[Dev] devreview.test_echo`: tool de diagnóstico para testar a integração MCP; devolve o texto normalizado e os metadados informados sem acessar o banco.
+- `[Config] devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
+- `[Review] get_review_metrics`: retorna métricas de revisões do time no período informado.
+- `[Review] list_team_pull_requests`: lista todos os PRs registrados no histórico de reviews do time.
 
 Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos.
 
