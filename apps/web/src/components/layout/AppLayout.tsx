@@ -9,6 +9,7 @@ import { clearAdrs } from "@/store/slices/adrsSlice";
 import { useAuth } from "@/auth/AuthContext";
 import { LoginPage } from "@/pages/LoginPage";
 import { Button } from "@/components/ui/button";
+import { GitPullRequest, ShieldAlert } from "lucide-react";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -54,17 +55,64 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   if (!role) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-950 p-6 text-white">
-        <div className="max-w-lg space-y-4 rounded-lg border border-gray-800 bg-gray-900 p-6">
-          <p role="alert" className="text-sm text-red-200">
-            {roleError ?? "A conta não possui um papel autorizado."}
-          </p>
-          {signOutError && <p role="alert" className="text-sm text-red-200">{signOutError}</p>}
-          <Button onClick={() => void handleSignOut()} variant="ghost">
-            Sair
-          </Button>
-        </div>
-      </div>
+      <main className="flex min-h-screen items-center justify-center bg-gray-950 p-6 text-white">
+        <section className="w-full max-w-lg rounded-xl border border-gray-800 bg-gray-900 p-8 shadow-2xl shadow-black/20">
+          <div className="flex items-center gap-3 border-b border-gray-800 pb-5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600">
+              <GitPullRequest className="h-5 w-5 text-white" aria-hidden />
+            </div>
+            <span className="text-lg font-semibold tracking-tight">DevReview</span>
+          </div>
+
+          <div className="flex gap-4 py-6">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10">
+              <ShieldAlert className="h-5 w-5 text-amber-400" aria-hidden />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-lg font-semibold text-white">
+                Não foi possível confirmar seu acesso
+              </h1>
+              <p className="text-sm leading-6 text-gray-400">
+                Sua sessão está ativa, mas não conseguimos carregar as permissões
+                desta conta. Tente novamente ou saia para entrar com outra conta.
+              </p>
+            </div>
+          </div>
+
+          {roleError && (
+            <details className="mb-5 rounded-lg border border-gray-800 bg-gray-950/60 p-3">
+              <summary className="cursor-pointer text-xs font-medium text-gray-400 hover:text-gray-200">
+                Detalhes do erro
+              </summary>
+              <p role="alert" className="mt-2 break-words font-mono text-xs text-gray-500">
+                {roleError}
+              </p>
+            </details>
+          )}
+
+          {signOutError && (
+            <p role="alert" className="mb-5 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+              Não foi possível encerrar a sessão: {signOutError}
+            </p>
+          )}
+
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              className="border-gray-700 bg-transparent text-gray-200 hover:bg-gray-800"
+              onClick={() => void handleSignOut()}
+            >
+              Sair
+            </Button>
+            <Button
+              className="bg-indigo-600 text-white hover:bg-indigo-500"
+              onClick={() => window.location.reload()}
+            >
+              Tentar novamente
+            </Button>
+          </div>
+        </section>
+      </main>
     );
   }
 
