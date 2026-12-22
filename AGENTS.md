@@ -16,6 +16,19 @@
 - Não presuma que existem testes automatizados: consulte os scripts do `package.json` antes de escolher validações.
 - Depois de alterar um workspace, execute pelo menos a verificação de build correspondente.
 
+## Pull requests
+
+- Para PRs deste projeto, use `maricardoso/devreview` como repositorio de destino e `main` como base, salvo instrucao diferente do usuario.
+- Nao direcione PRs para o repositorio pai `alura-cursos/devreview`, a menos que o usuario peça explicitamente.
+- Ao criar PRs com GitHub CLI, informe `--repo maricardoso/devreview` explicitamente. A configuracao `gh repo set-default` e local ao clone e nao substitui essa garantia.
+- Confirme que a branch de origem foi publicada em `origin` e inclua titulo e descricao. Crie como draft somente quando solicitado.
+
+Exemplo:
+
+```sh
+gh pr create --repo maricardoso/devreview --base main --head docs/minha-alteracao --title "docs: minha alteracao" --body "Resumo das mudancas"
+```
+
 ## Configuracao e dados
 
 - Copie `.env.example` para `.env` na raiz para configurar o ambiente local. Nunca versione `.env`, tokens ou credenciais.
