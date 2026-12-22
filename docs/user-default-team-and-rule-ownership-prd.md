@@ -77,4 +77,4 @@ Usar as contas e os times de teste descritos no seed:
 - Admin: consulta e altera regras de todos os times.
 - Membro do Frontend: cria uma regra propria; nao altera regras do admin ou de outros membros.
 - Membro do Backend e da Plataforma: validam a separacao por time.
-- Membro associado a mais de um time: valida a selecao e persistencia do time padrao.
+- `member-backend-plataforma@devreview.test`: membro associado a Backend e Plataforma, valida a selecao e persistencia do time padrao.

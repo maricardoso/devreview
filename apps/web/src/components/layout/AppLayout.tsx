@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { GitPullRequest, ShieldAlert } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { getSupabase } from "@/lib/supabase";
+import { useNavigate } from "react-router-dom";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -26,6 +27,7 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const { user, role, loading, roleError, signOut } = useAuth();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [teamsLoadedForUserId, setTeamsLoadedForUserId] = useState<string | null>(
@@ -124,6 +126,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     try {
       setSignOutError(null);
       await signOut();
+      navigate("/", { replace: true });
     } catch (error) {
       setSignOutError(
         error instanceof Error ? error.message : "Não foi possível encerrar a sessão."

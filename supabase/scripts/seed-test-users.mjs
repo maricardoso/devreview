@@ -33,17 +33,25 @@ const fixtures = [
   {
     email: "member-frontend@devreview.test",
     role: "member",
-    teamId: "11111111-1111-1111-1111-111111111111",
+    teamIds: ["11111111-1111-1111-1111-111111111111"],
   },
   {
     email: "member-backend@devreview.test",
     role: "member",
-    teamId: "22222222-2222-2222-2222-222222222222",
+    teamIds: ["22222222-2222-2222-2222-222222222222"],
   },
   {
     email: "member-plataforma@devreview.test",
     role: "member",
-    teamId: "33333333-3333-3333-3333-333333333333",
+    teamIds: ["33333333-3333-3333-3333-333333333333"],
+  },
+  {
+    email: "member-backend-plataforma@devreview.test",
+    role: "member",
+    teamIds: [
+      "22222222-2222-2222-2222-222222222222",
+      "33333333-3333-3333-3333-333333333333",
+    ],
   },
 ];
 
@@ -60,15 +68,14 @@ if (schemaError) {
 const { data: teams, error: teamsError } = await supabase
   .from("teams")
   .select("id")
-  .in(
-    "id",
-    fixtures.filter((fixture) => fixture.teamId).map((fixture) => fixture.teamId)
-  );
+  .in("id", [...new Set(fixtures.flatMap((fixture) => fixture.teamIds ?? []))]);
 if (teamsError) throw new Error(`Não foi possível validar os times: ${teamsError.message}`);
 const existingTeamIds = new Set((teams ?? []).map((team) => team.id));
-for (const fixture of fixtures.filter((item) => item.teamId)) {
-  if (!existingTeamIds.has(fixture.teamId)) {
-    throw new Error(`O time do seed não existe: ${fixture.teamId}`);
+for (const fixture of fixtures) {
+  for (const teamId of fixture.teamIds ?? []) {
+    if (!existingTeamIds.has(teamId)) {
+      throw new Error(`O time do seed não existe: ${teamId}`);
+    }
   }
 }
 
@@ -134,31 +141,40 @@ for (const fixture of fixtures) {
     throw new Error(`Não foi possível atribuir papel a ${fixture.email}: ${roleError.message}`);
   }
 
-  if (fixture.teamId) {
+  for (const teamId of fixture.teamIds ?? []) {
     const { error: membershipError } = await supabase
       .from("team_memberships")
       .upsert(
-        { user_id: user.id, team_id: fixture.teamId },
+        { user_id: user.id, team_id: teamId },
         { onConflict: "user_id,team_id", ignoreDuplicates: true }
       );
     if (membershipError) {
       throw new Error(
-        `Não foi possível associar ${fixture.email} ao time ${fixture.teamId}: ${membershipError.message}`
+        `Não foi possível associar ${fixture.email} ao time ${teamId}: ${membershipError.message}`
       );
     }
   }
 }
 
 const admin = usersByEmail.get("admin@admin.com");
-const { error: ownerError } = await supabase
+const { count: unownedRuleCount, error: unownedCountError } = await supabase
   .from("review_rules")
-  .update({
-    created_by: admin.id,
-    created_by_email: admin.email,
-  })
+  .select("id", { count: "exact", head: true })
   .is("created_by", null);
-if (ownerError) {
-  throw new Error(`Não foi possível atribuir regras sem autor ao admin: ${ownerError.message}`);
+if (unownedCountError) {
+  throw new Error(`Não foi possível verificar regras sem autor: ${unownedCountError.message}`);
+}
+if (unownedRuleCount) {
+  const { error: ownerError } = await supabase
+    .from("review_rules")
+    .update({
+      created_by: admin.id,
+      created_by_email: admin.email,
+    })
+    .is("created_by", null);
+  if (ownerError) {
+    throw new Error(`Não foi possível atribuir regras sem autor ao admin: ${ownerError.message}`);
+  }
 }
 
 console.log(`Credenciais novas salvas em ${path.relative(repoRoot, credentialsPath)}.`);
