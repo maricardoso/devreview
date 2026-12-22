@@ -8,7 +8,6 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchRules } from "@/store/slices/rulesSlice";
 import { fetchHistory } from "@/store/slices/historySlice";
 import { fetchAdrs } from "@/store/slices/adrsSlice";
-import { TEAM_ID } from "@/lib/team";
 
 function issueSeverity(issues: number): "error" | "warning" | "info" {
   if (issues >= 4) return "error";
@@ -21,12 +20,14 @@ export function DashboardPage() {
   const rules = useAppSelector((s) => s.rules.items);
   const history = useAppSelector((s) => s.history.items);
   const adrs = useAppSelector((s) => s.adrs.items);
+  const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
 
   useEffect(() => {
-    dispatch(fetchRules(TEAM_ID));
-    dispatch(fetchHistory(TEAM_ID));
-    dispatch(fetchAdrs(TEAM_ID));
-  }, [dispatch]);
+    if (!selectedTeamId) return;
+    dispatch(fetchRules(selectedTeamId));
+    dispatch(fetchHistory(selectedTeamId));
+    dispatch(fetchAdrs(selectedTeamId));
+  }, [dispatch, selectedTeamId]);
 
   const activeRules = rules.filter((r) => r.active).length;
   const totalIssues = history.reduce((acc, r) => acc + r.issues_found, 0);

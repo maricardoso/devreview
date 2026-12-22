@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/table";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchHistory, setRepoFilter } from "@/store/slices/historySlice";
-import { TEAM_ID } from "@/lib/team";
 import { RuleSeverity } from "@/types";
 
 function issueSeverity(issues: number): RuleSeverity {
@@ -33,10 +32,12 @@ function formatDate(iso: string): string {
 export function HistoryPage() {
   const dispatch = useAppDispatch();
   const { items: history, repoFilter } = useAppSelector((s) => s.history);
+  const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
 
   useEffect(() => {
-    dispatch(fetchHistory(TEAM_ID));
-  }, [dispatch]);
+    if (!selectedTeamId) return;
+    dispatch(fetchHistory(selectedTeamId));
+  }, [dispatch, selectedTeamId]);
 
   const filtered = history.filter(
     (r) =>

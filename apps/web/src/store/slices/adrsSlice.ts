@@ -17,6 +17,7 @@ export const fetchAdrs = createAsyncThunk(
 
 interface AdrsState {
   items: Adr[];
+  fetchTeamId: string | null;
   fetchError: string | null;
   loading: boolean;
   statusFilter: AdrStatus | "all";
@@ -24,6 +25,7 @@ interface AdrsState {
 
 const initialState: AdrsState = {
   items: [],
+  fetchTeamId: null,
   fetchError: null,
   loading: false,
   statusFilter: "all",
@@ -39,16 +41,20 @@ const adrsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchAdrs.pending, (state) => {
+      .addCase(fetchAdrs.pending, (state, action) => {
+        state.items = [];
+        state.fetchTeamId = action.meta.arg;
         state.loading = true;
         state.fetchError = null;
       })
       .addCase(fetchAdrs.fulfilled, (state, action) => {
+        if (state.fetchTeamId !== action.meta.arg) return;
         state.items = action.payload;
         state.loading = false;
         state.fetchError = null;
       })
       .addCase(fetchAdrs.rejected, (state, action) => {
+        if (state.fetchTeamId !== action.meta.arg) return;
         state.loading = false;
         state.fetchError =
           action.error.message ?? "Não foi possível carregar as ADRs.";

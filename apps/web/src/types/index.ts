@@ -6,6 +6,11 @@ export type RuleCategory =
   | "performance";
 export type AdrStatus = "proposed" | "accepted" | "deprecated";
 
+export interface Team {
+  id: string;
+  name: string;
+}
+
 export interface ReviewRule {
   id: string;
   team_id: string;

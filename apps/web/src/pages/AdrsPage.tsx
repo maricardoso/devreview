@@ -4,7 +4,6 @@ import { Header } from "@/components/layout/Header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchAdrs, setStatusFilter } from "@/store/slices/adrsSlice";
-import { TEAM_ID } from "@/lib/team";
 import { AdrStatus } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -47,10 +46,12 @@ const tabItems: { value: AdrStatus | "all"; label: string }[] = [
 export function AdrsPage() {
   const dispatch = useAppDispatch();
   const { items: adrs, statusFilter } = useAppSelector((s) => s.adrs);
+  const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
 
   useEffect(() => {
-    dispatch(fetchAdrs(TEAM_ID));
-  }, [dispatch]);
+    if (!selectedTeamId) return;
+    dispatch(fetchAdrs(selectedTeamId));
+  }, [dispatch, selectedTeamId]);
 
   const filtered =
     statusFilter === "all"

@@ -17,6 +17,7 @@ export const fetchHistory = createAsyncThunk(
 
 interface HistoryState {
   items: ReviewHistory[];
+  fetchTeamId: string | null;
   fetchError: string | null;
   loading: boolean;
   repoFilter: string;
@@ -24,6 +25,7 @@ interface HistoryState {
 
 const initialState: HistoryState = {
   items: [],
+  fetchTeamId: null,
   fetchError: null,
   loading: false,
   repoFilter: "",
@@ -39,16 +41,20 @@ const historySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchHistory.pending, (state) => {
+      .addCase(fetchHistory.pending, (state, action) => {
+        state.items = [];
+        state.fetchTeamId = action.meta.arg;
         state.loading = true;
         state.fetchError = null;
       })
       .addCase(fetchHistory.fulfilled, (state, action) => {
+        if (state.fetchTeamId !== action.meta.arg) return;
         state.items = action.payload;
         state.loading = false;
         state.fetchError = null;
       })
       .addCase(fetchHistory.rejected, (state, action) => {
+        if (state.fetchTeamId !== action.meta.arg) return;
         state.loading = false;
         state.fetchError =
           action.error.message ?? "Não foi possível carregar o histórico.";

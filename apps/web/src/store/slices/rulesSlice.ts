@@ -17,6 +17,7 @@ export const fetchRules = createAsyncThunk(
 
 interface RulesState {
   items: ReviewRule[];
+  fetchTeamId: string | null;
   fetchError: string | null;
   loading: boolean;
   categoryFilter: RuleCategory | "all";
@@ -27,6 +28,7 @@ interface RulesState {
 
 const initialState: RulesState = {
   items: [],
+  fetchTeamId: null,
   fetchError: null,
   loading: false,
   categoryFilter: "all",
@@ -56,16 +58,20 @@ const rulesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchRules.pending, (state) => {
+      .addCase(fetchRules.pending, (state, action) => {
+        state.items = [];
+        state.fetchTeamId = action.meta.arg;
         state.loading = true;
         state.fetchError = null;
       })
       .addCase(fetchRules.fulfilled, (state, action) => {
+        if (state.fetchTeamId !== action.meta.arg) return;
         state.items = action.payload;
         state.loading = false;
         state.fetchError = null;
       })
       .addCase(fetchRules.rejected, (state, action) => {
+        if (state.fetchTeamId !== action.meta.arg) return;
         state.loading = false;
         state.fetchError =
           action.error.message ?? "Não foi possível carregar as regras.";

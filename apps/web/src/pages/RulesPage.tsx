@@ -36,21 +36,22 @@ import {
   openModal,
   closeModal,
 } from "@/store/slices/rulesSlice";
-import { TEAM_ID } from "@/lib/team";
 import { RuleCategory, RuleSeverity } from "@/types";
 
 export function RulesPage() {
   const dispatch = useAppDispatch();
   const { items: rules, categoryFilter, severityFilter, isModalOpen, editingRuleId } =
     useAppSelector((s) => s.rules);
+  const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
 
   const [formRule, setFormRule] = useState("");
   const [formCategory, setFormCategory] = useState<RuleCategory>("style");
   const [formSeverity, setFormSeverity] = useState<RuleSeverity>("warning");
 
   useEffect(() => {
-    dispatch(fetchRules(TEAM_ID));
-  }, [dispatch]);
+    if (!selectedTeamId) return;
+    dispatch(fetchRules(selectedTeamId));
+  }, [dispatch, selectedTeamId]);
 
   const editingRule = editingRuleId
     ? rules.find((r) => r.id === editingRuleId)
