@@ -8,6 +8,7 @@ const ruleCategorySchema = z.enum([
   "security",
   "performance",
 ]);
+const ruleSeveritySchema = z.enum(["error", "warning", "info"]);
 const getTeamReviewRulesInputSchema = {
   team_id: z
     .string()
@@ -18,10 +19,16 @@ const getTeamReviewRulesInputSchema = {
     .describe(
       "Filtra as regras ativas pela categoria informada. Valores aceitos: style, architecture, security ou performance. Se omitida, retorna regras de todas as categorias."
     ),
+  severity: ruleSeveritySchema
+    .optional()
+    .describe(
+      "Filtra as regras ativas pela severidade informada. Valores aceitos: error, warning ou info. Se omitida, retorna regras de todas as severidades."
+    ),
 };
 type GetTeamReviewRulesInput = {
   team_id: z.infer<typeof getTeamReviewRulesInputSchema.team_id>;
   category?: z.infer<typeof ruleCategorySchema>;
+  severity?: z.infer<typeof ruleSeveritySchema>;
 };
 
 export function registerGetTeamReviewRulesTool(server: McpServer): void {
@@ -30,15 +37,16 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
     {
       title: "Obter regras de review do time",
       description:
-        "Busca as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita o filtro opcional category (style, architecture, security ou performance) e agrupa o resultado por categoria e severidade; sem filtro, retorna regras de todas as categorias.",
+        "Busca as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los. Agrupa o resultado por categoria e severidade; sem filtros, retorna todas as regras ativas do time.",
       inputSchema: getTeamReviewRulesInputSchema,
     },
-    async ({ team_id, category }: GetTeamReviewRulesInput) => {
+    async ({ team_id, category, severity }: GetTeamReviewRulesInput) => {
       const rules = MOCK_RULES.filter(
         (rule) =>
           rule.teamId === team_id &&
           rule.active &&
-          (category === undefined || rule.category === category)
+          (category === undefined || rule.category === category) &&
+          (severity === undefined || rule.severity === severity)
       );
       const rulesByCategory: Record<
         string,
