@@ -7,7 +7,7 @@
 
 ## 1. Resumo
 
-Este PRD define autenticacao, autorizacao por usuario, associacao de membros a times e administracao dos dados do DevReview. Ele amplia a selecao compartilhada de time descrita em [team-selection-and-data-loading-prd.md](./team-selection-and-data-loading-prd.md).
+Este PRD define autenticacao, autorizacao por usuario, associacao de membros a times e administracao dos dados do DevReview. Ele amplia a selecao compartilhada de time descrita em [team-selection-and-data-loading-prd.md](./team-selection-and-data-loading-prd.md) e e complementado pelo [PRD de time padrao e autoria das regras](./user-default-team-and-rule-ownership-prd.md).
 
 ## 2. Objetivo
 
@@ -28,7 +28,8 @@ Garantir que cada usuario autenticado veja e consulte somente os times aos quais
 - Pode estar associado a um ou mais times.
 - Pode listar e selecionar somente os times aos quais foi associado.
 - Pode consultar regras, historico e ADRs somente desses times.
-- Nao pode criar, editar ou excluir times, associacoes ou dados.
+- Pode criar regras em seus times e editar ou excluir somente regras que criou.
+- Nao pode criar, editar ou excluir times, associacoes, historico, ADRs ou regras de outros usuarios.
 
 ## 4. Requisitos funcionais
 
@@ -50,7 +51,7 @@ Cada usuario deve ter um papel global `admin` ou `member`, armazenado em estrutu
 
 - O papel e verificado no banco/RLS, nao confiado a um valor enviado pelo frontend.
 - Usuarios nao podem promover a si mesmos a administrador.
-- A criacao do primeiro administrador ocorre por procedimento operacional confiavel, a definir antes da implantacao.
+- A criacao do primeiro administrador ocorre por procedimento operacional confiavel.
 
 ### RF-03 - Associacao de membros a times
 
@@ -62,6 +63,7 @@ Um administrador pode associar um membro a um ou mais times e remover essas asso
 - Membros podem consultar somente as proprias associacoes.
 - Somente administradores podem criar, editar ou remover associacoes.
 - O seletor compartilhado de time lista todos os times para administradores e somente os times associados para membros.
+- Cada usuario pode consultar e alterar seu proprio time padrao na tela de configuracoes.
 
 ### RF-04 - Consulta de dados por time
 
@@ -75,22 +77,27 @@ As telas Inicio, Regras de Review, Historico e ADRs devem usar o time selecionad
 
 ### RF-05 - CRUD administrativo
 
-Administradores possuem CRUD completo de regras, historico de reviews e ADRs. A operacao de exclusao de time e implementada como arquivamento para preservar os registros relacionados.
+Administradores possuem CRUD completo de regras, historico de reviews e ADRs. Membros podem criar regras nos times associados e atualizar/excluir somente as regras vinculadas ao proprio usuario. A operacao de exclusao de time e implementada como arquivamento para preservar os registros relacionados.
 
 Cada regra deve registrar e identificar seu criador pelo e-mail no momento da criacao. O banco define essa identidade a partir da sessao autenticada; o cliente nao pode escolher nem alterar o criador. O e-mail fica visivel somente para usuarios que ja podem consultar a regra pela politica de acesso ao time.
 
 **Criterios de aceite**
 
 - Cada operacao e autorizada pelo RLS, mesmo quando chamada fora da interface.
-- Membros nao conseguem executar operacoes de escrita.
+- Membros so podem criar regras nos times associados e editar/excluir regras cujo `created_by` seja seu proprio ID.
+- A identidade da regra e atribuida pelo banco no momento da criacao e nao pode ser alterada pelo cliente.
+- Regras de seed sem autor sao atribuidas a um administrador.
+- Membros nao conseguem escrever em times, associacoes, historico, ADRs ou regras de outros usuarios.
 - Arquivar ou reativar um time mostra confirmacao e nao apaga seus registros relacionados.
-- Regras criadas por um usuario exibem o e-mail registrado na criacao; regras antigas ou de seed podem nao ter criador.
+- Regras criadas por um usuario exibem o e-mail registrado na criacao; regras de seed sem autor sao atribuidas a um administrador.
 
 ## 5. Requisitos de dados e autorizacao
 
 - Integrar as contas com `auth.users`.
 - Manter o papel global em uma estrutura controlada no banco, com escrita administrativa apenas por caminho confiavel.
 - Criar novos usuarios com papel `member` por padrao.
+- Registrar `created_by` e o e-mail de criacao em cada regra; regras importadas/seed sem autor ficam sob responsabilidade de um administrador.
+- Manter a preferencia de time padrao por usuario em tabela propria com RLS para leitura/escrita do proprio registro e validacao de acesso ao time escolhido.
 - Criar uma tabela de associacoes usuario/time com chaves estrangeiras, restricao unica e indices para consultas por usuario e por time.
 - Adicionar `archived_at` aos times; membros nao podem selecionar times arquivados, administradores podem consulta-los e reativa-los.
 - Habilitar RLS em times, associacoes, regras, historico e ADRs.
@@ -118,7 +125,7 @@ O arquivo [supabase/seed.sql](../supabase/seed.sql) fornece os times e dados moc
 | Backend | `22222222-2222-2222-2222-222222222222` | 3 | 2 | 2 |
 | Plataforma | `33333333-3333-3333-3333-333333333333` | 3 | 1 | 1 |
 
-Os registros sao fixtures de desenvolvimento/teste. A criacao das contas exige `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env`, e a migration de papeis/associacoes previamente aplicada. Para validar as politicas, conferir que cada membro ve apenas seu time e que o admin ve todos os times.
+Os registros sao fixtures de desenvolvimento/teste. A criacao das contas exige `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env`, e as migrations de acesso previamente aplicadas. Para validar as politicas, conferir que cada membro ve apenas seu time e que o admin ve todos os times.
 
 O seed deve ser idempotente: usar IDs fixos para os times e ignorar regras, reviews e ADRs que ja existam pelas chaves naturais `(team_id, rule)`, `(team_id, pr_url)` e `(team_id, title)`.
 
@@ -130,15 +137,17 @@ Testar no minimo os seguintes cenarios:
 2. Membro sem associacoes: sem acesso a times ou registros.
 3. Membro associado a um time: leitura permitida somente nesse time.
 4. Membro associado a varios times: leitura permitida somente nos times associados.
-5. Membro tentando escrita ou alterando `team_id`: operacao negada.
+5. Membro tentando escrever em regras de outra pessoa ou em times nao associados: operacao negada.
 6. Administrador: consulta todos os times, gerencia associacoes e executa CRUD nas entidades previstas.
 7. Usuario tentando alterar o proprio papel para `admin`: operacao negada.
 8. MCP com `service_role`: ferramentas existentes continuam funcionando conforme seus grants.
-9. Criar uma regra autenticado: e-mail do criador exibido e imutavel; regra seed/preexistente sem autor exibe a ausencia de identificacao.
+9. Criar uma regra autenticado: e-mail do criador exibido e imutavel; somente seu criador e admins podem edita-la ou exclui-la.
+10. Regras de seed sem autor ficam atribuídas ao administrador de teste.
+11. Preferencia de time padrao e persistida por usuario e nao pode apontar para um time ao qual o membro nao tenha acesso.
 
 ## 9. Entrega incremental
 
-1. Criar a conta de teste `admin@admin.com` no Supabase Auth Dashboard e promover seu papel pelo seed de desenvolvimento; provisionar administradores de producao por um processo confiavel separado.
+1. Provisionar as contas de teste com `npm run seed:test-users`; provisionar administradores de producao por um processo confiavel separado.
 2. Implementar autenticacao Supabase no frontend.
 3. Criar estruturas de papel e associacao, com migration e dados administrativos provisionados por processo confiavel.
 4. Criar politicas RLS e testar isolamento com usuarios e times de teste antes da ativacao.
@@ -156,4 +165,4 @@ Testar no minimo os seguintes cenarios:
 ## 11. Decisoes
 
 - A auditoria administrativa sera mantida na tabela `admin_audit_log`.
-- A identidade de criacao das regras sera uma captura do e-mail autenticado no momento da insercao.
+- A identidade de criacao das regras sera uma captura do e-mail autenticado no momento da insercao; regras seed sem autor pertencem a um administrador.

@@ -149,4 +149,16 @@ for (const fixture of fixtures) {
   }
 }
 
+const admin = usersByEmail.get("admin@admin.com");
+const { error: ownerError } = await supabase
+  .from("review_rules")
+  .update({
+    created_by: admin.id,
+    created_by_email: admin.email,
+  })
+  .is("created_by", null);
+if (ownerError) {
+  throw new Error(`Não foi possível atribuir regras sem autor ao admin: ${ownerError.message}`);
+}
+
 console.log(`Credenciais novas salvas em ${path.relative(repoRoot, credentialsPath)}.`);

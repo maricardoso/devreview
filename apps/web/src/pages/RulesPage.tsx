@@ -42,7 +42,7 @@ import { getSupabase } from "@/lib/supabase";
 
 export function RulesPage() {
   const dispatch = useAppDispatch();
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const { items: rules, categoryFilter, severityFilter, isModalOpen, editingRuleId, fetchError } =
     useAppSelector((s) => s.rules);
   const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
@@ -61,6 +61,8 @@ export function RulesPage() {
   const editingRule = editingRuleId
     ? rules.find((r) => r.id === editingRuleId)
     : null;
+  const canManageRule = (rule: (typeof rules)[number]) =>
+    role === "admin" || rule.created_by === user?.id;
 
   function handleOpenNew() {
     setSaveError(null);
@@ -82,7 +84,11 @@ export function RulesPage() {
   }
 
   async function handleSave() {
-    if (!selectedTeamId || role !== "admin" || !formRule.trim()) return;
+    const canSave =
+      role === "admin" ||
+      (role === "member" &&
+        (!editingRuleId || editingRule?.created_by === user?.id));
+    if (!selectedTeamId || !canSave || !formRule.trim()) return;
 
     setSaving(true);
     setSaveError(null);
@@ -114,10 +120,12 @@ export function RulesPage() {
   }
 
   async function handleDelete() {
+    const ruleToDelete = rules.find((rule) => rule.id === editingRuleId);
     if (
       !editingRuleId ||
       !selectedTeamId ||
-      role !== "admin" ||
+      !ruleToDelete ||
+      !canManageRule(ruleToDelete) ||
       !window.confirm("Excluir esta regra permanentemente?")
     ) {
       return;
@@ -154,11 +162,12 @@ export function RulesPage() {
     <div className="flex flex-col overflow-y-auto">
       <Header
         title="Regras de Review"
-        action={role === "admin" ? (
+        action={role ? (
           <Button
             size="sm"
             className="gap-2 bg-indigo-600 hover:bg-indigo-500"
             onClick={handleOpenNew}
+            disabled={!selectedTeamId}
           >
             <Plus className="h-4 w-4" />
             Nova Regra
@@ -224,7 +233,7 @@ export function RulesPage() {
                 <TableHead className="w-28 text-gray-400">Severidade</TableHead>
                 <TableHead className="text-gray-400">Criada por</TableHead>
                 <TableHead className="w-24 text-gray-400">Status</TableHead>
-                {role === "admin" && <TableHead className="w-16 text-gray-400" />}
+                {role && <TableHead className="w-16 text-gray-400" />}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -256,17 +265,19 @@ export function RulesPage() {
                       {rule.active ? "Ativa" : "Inativa"}
                     </span>
                   </TableCell>
-                  {role === "admin" && (
+                  {role && (
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-500 hover:text-white"
-                        onClick={() => handleOpenEdit(rule.id)}
-                        aria-label={`Editar regra: ${rule.rule}`}
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
+                      {canManageRule(rule) && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-gray-500 hover:text-white"
+                          onClick={() => handleOpenEdit(rule.id)}
+                          aria-label={`Editar regra: ${rule.rule}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </TableCell>
                   )}
                 </TableRow>
@@ -274,7 +285,7 @@ export function RulesPage() {
               {filtered.length === 0 && (
                 <TableRow className="border-gray-800">
                   <TableCell
-                    colSpan={role === "admin" ? 6 : 5}
+                    colSpan={role ? 6 : 5}
                     className="py-10 text-center text-sm text-gray-500"
                   >
                     Nenhuma regra encontrada com os filtros selecionados.
@@ -287,7 +298,7 @@ export function RulesPage() {
       </div>
 
       {/* Modal */}
-      <Dialog open={role === "admin" && isModalOpen} onOpenChange={() => dispatch(closeModal())}>
+      <Dialog open={Boolean(role) && isModalOpen} onOpenChange={() => dispatch(closeModal())}>
         <DialogContent className="border-gray-800 bg-gray-900 text-white sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
@@ -349,7 +360,7 @@ export function RulesPage() {
           </div>
 
           <DialogFooter>
-            {editingRule && (
+            {editingRule && canManageRule(editingRule) && (
               <Button
                 variant="destructive"
                 className="mr-auto"

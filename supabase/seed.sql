@@ -1,6 +1,14 @@
 -- Seed data do DevReview
 -- Team ID fixo para facilitar referência no MCP server e nos roteiros do curso
 
+-- Promove a conta administrativa de teste antes da criacao das regras.
+insert into public.user_roles (user_id, role)
+select users.id, 'admin'
+from auth.users as users
+where lower(users.email) = 'admin@admin.com'
+on conflict (user_id) do update
+set role = excluded.role, updated_at = now();
+
 -- Time
 insert into teams (id, name) values
   ('11111111-1111-1111-1111-111111111111', 'Frontend'),
@@ -77,10 +85,16 @@ where not exists (
     and existing.title = seed_row.title
 );
 
--- Fixture de desenvolvimento: a conta precisa existir previamente no Supabase Auth.
-insert into public.user_roles (user_id, role)
-select users.id, 'admin'
-from auth.users as users
-where lower(users.email) = 'admin@admin.com'
-on conflict (user_id) do update
-set role = excluded.role, updated_at = now();
+-- Regras antigas ou inseridas antes do provisionamento recebem autoria administrativa.
+update public.review_rules
+set created_by = admin.user_id,
+    created_by_email = admin.email
+from (
+  select roles.user_id, users.email::text as email
+  from public.user_roles as roles
+  join auth.users as users on users.id = roles.user_id
+  where roles.role = 'admin'
+  order by users.email
+  limit 1
+) as admin
+where created_by is null;
