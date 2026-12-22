@@ -114,7 +114,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (error.message.toLowerCase().includes("email not confirmed")) {
+        throw new Error(
+          "E-mail ainda não confirmado. Solicite a confirmação local na tela de Administração."
+        );
+      }
+      throw new Error(error.message);
+    }
   }, []);
 
   const signUp = useCallback(async (email: string, password: string) => {
@@ -124,8 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) throw new Error(error.message);
     return data.session
-      ? "Conta criada. O acesso será liberado após carregar seu papel."
-      : "Conta criada. Verifique o e-mail para confirmar o cadastro.";
+      ? "Conta criada. Aguarde a confirmação do e-mail e a vinculação a um time pelo administrador."
+      : "Conta criada e aguardando confirmação do e-mail pelo administrador local.";
   }, []);
 
   const signOut = useCallback(async () => {

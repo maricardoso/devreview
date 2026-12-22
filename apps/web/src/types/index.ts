@@ -17,6 +17,7 @@ export interface AdminUser {
   user_id: string;
   email: string;
   role: UserRole;
+  email_confirmed: boolean;
 }
 
 export interface TeamMembership {

@@ -96,6 +96,17 @@ export function AdminPage() {
     await loadData();
   }
 
+  async function confirmEmail(userId: string) {
+    setError(null);
+    const { error: confirmError } = await getSupabase()
+      .rpc("confirm_member_email", { target_user_id: userId });
+    if (confirmError) {
+      setError(confirmError.message);
+      return;
+    }
+    await loadData();
+  }
+
   async function createTeam() {
     const name = newTeamName.trim();
     if (!name) return;
@@ -266,6 +277,30 @@ export function AdminPage() {
                 Filtre as associações por time e gerencie quem pode consultar cada time.
               </p>
             </div>
+            {users.some((user) => !user.email_confirmed) && (
+              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4">
+                <p className="text-sm font-medium text-yellow-200">
+                  Contas pendentes de confirmação
+                </p>
+                <div className="mt-3 space-y-2">
+                  {users.filter((user) => !user.email_confirmed).map((user) => (
+                    <div
+                      key={user.user_id}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <p className="text-sm text-gray-300">{user.email}</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void confirmEmail(user.user_id)}
+                      >
+                        Confirmar e-mail
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1.5">
                 <label htmlFor="membership-team-filter" className="text-xs text-gray-400">
