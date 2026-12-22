@@ -41,4 +41,5 @@ gh pr create --repo maricardoso/devreview --base main --head docs/minha-alteraca
 - Mantenha as mudancas focadas e siga os padroes existentes no workspace afetado.
 - Preserve a separacao entre frontend, servidor MCP e configuracao do Supabase.
 - Ao alterar ferramentas MCP, mantenha a validacao de entradas e os formatos de resposta consistentes com as ferramentas existentes.
+- Ao alterar nome, descricao, schema ou retorno de uma tool MCP, atualize `docs/mcp-tools.md` e o resumo de tools no `README.md`.
 - Não substitua dados mockados por chamadas ao Supabase sem uma solicitação explícita e atualização da documentação relacionada.
