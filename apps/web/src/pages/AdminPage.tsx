@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/auth/AuthContext";
 import { useAppDispatch } from "@/store/hooks";
 import { fetchTeams } from "@/store/slices/teamsSlice";
@@ -23,11 +24,16 @@ export function AdminPage() {
   const [memberships, setMemberships] = useState<TeamMembership[]>([]);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [membershipTeamFilter, setMembershipTeamFilter] = useState("all");
   const [newTeamName, setNewTeamName] = useState("");
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
   const [editingTeamName, setEditingTeamName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const filteredMemberships =
+    membershipTeamFilter === "all"
+      ? memberships
+      : memberships.filter((membership) => membership.team_id === membershipTeamFilter);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -150,15 +156,36 @@ export function AdminPage() {
   return (
     <div className="flex flex-col overflow-y-auto">
       <Header title="Administração" />
-      <div className="flex-1 space-y-8 p-6">
+      <div className="flex-1 space-y-4 overflow-y-auto p-6">
         {error && (
           <p role="alert" className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
             {error}
           </p>
         )}
 
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold text-white">Times</h2>
+        <Tabs defaultValue="teams" className="space-y-5">
+          <TabsList className="border border-gray-800 bg-gray-900">
+            <TabsTrigger
+              value="teams"
+              className="text-gray-400 data-[state=active]:bg-gray-800 data-[state=active]:text-white"
+            >
+              Times
+            </TabsTrigger>
+            <TabsTrigger
+              value="members"
+              className="text-gray-400 data-[state=active]:bg-gray-800 data-[state=active]:text-white"
+            >
+              Membros
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="teams" className="space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-white">Times</h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Crie, edite, arquive ou reative os times disponíveis.
+              </p>
+            </div>
           <div className="flex max-w-lg gap-2">
             <Input
               value={newTeamName}
@@ -226,71 +253,108 @@ export function AdminPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold text-white">Membros dos times</h2>
-          <div className="flex flex-wrap gap-2">
-            <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-              <SelectTrigger className="w-64 border-gray-700 bg-gray-900 text-white">
-                <SelectValue placeholder="Selecione um usuário" />
-              </SelectTrigger>
-              <SelectContent className="border-gray-700 bg-gray-900">
-                {users.map((user) => (
-                  <SelectItem key={user.user_id} value={user.user_id}>
-                    {user.email} ({user.role})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
-              <SelectTrigger className="w-64 border-gray-700 bg-gray-900 text-white">
-                <SelectValue placeholder="Selecione um time" />
-              </SelectTrigger>
-              <SelectContent className="border-gray-700 bg-gray-900">
-                {teams.filter((team) => !team.archived_at).map((team) => (
-                  <SelectItem key={team.id} value={team.id}>
-                    {team.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              onClick={() => void assignMember()}
-              disabled={!selectedUserId || !selectedTeamId}
-            >
-              Associar
-            </Button>
-          </div>
-          <div className="divide-y divide-gray-800 rounded-lg border border-gray-800 bg-gray-900">
-            {memberships.map((membership) => {
-              const user = users.find((item) => item.user_id === membership.user_id);
-              const team = teams.find((item) => item.id === membership.team_id);
-              return (
-                <div
-                  key={`${membership.user_id}:${membership.team_id}`}
-                  className="flex items-center justify-between gap-4 p-4"
-                >
-                  <p className="text-sm text-gray-300">
-                    {user?.email ?? membership.user_id} — {team?.name ?? membership.team_id}
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-red-300 hover:text-red-200"
-                    onClick={() => void removeMember(membership.user_id, membership.team_id)}
-                  >
-                    Remover
-                  </Button>
-                </div>
-              );
-            })}
-            {!loading && memberships.length === 0 && (
-              <p className="p-4 text-sm text-gray-500">Nenhuma associação encontrada.</p>
+            {!loading && teams.length === 0 && (
+              <p className="p-4 text-sm text-gray-500">Nenhum time cadastrado.</p>
             )}
           </div>
-        </section>
+          </TabsContent>
+
+          <TabsContent value="members" className="space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-white">Membros</h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Filtre as associações por time e gerencie quem pode consultar cada time.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="space-y-1.5">
+                <label htmlFor="membership-team-filter" className="text-xs text-gray-400">
+                  Filtrar por time
+                </label>
+                <Select value={membershipTeamFilter} onValueChange={setMembershipTeamFilter}>
+                  <SelectTrigger
+                    id="membership-team-filter"
+                    aria-label="Filtrar membros por time"
+                    className="w-64 border-gray-700 bg-gray-900 text-white"
+                  >
+                    <SelectValue placeholder="Todos os times" />
+                  </SelectTrigger>
+                  <SelectContent className="border-gray-700 bg-gray-900">
+                    <SelectItem value="all">Todos os times</SelectItem>
+                    {teams.map((team) => (
+                      <SelectItem key={team.id} value={team.id}>
+                        {team.name}{team.archived_at ? " (arquivado)" : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 rounded-lg border border-gray-800 bg-gray-900 p-4">
+              <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                <SelectTrigger className="w-64 border-gray-700 bg-gray-800 text-white">
+                  <SelectValue placeholder="Selecione um usuário" />
+                </SelectTrigger>
+                <SelectContent className="border-gray-700 bg-gray-900">
+                  {users.map((user) => (
+                    <SelectItem key={user.user_id} value={user.user_id}>
+                      {user.email} ({user.role})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
+                <SelectTrigger className="w-64 border-gray-700 bg-gray-800 text-white">
+                  <SelectValue placeholder="Selecione um time" />
+                </SelectTrigger>
+                <SelectContent className="border-gray-700 bg-gray-900">
+                  {teams.filter((team) => !team.archived_at).map((team) => (
+                    <SelectItem key={team.id} value={team.id}>
+                      {team.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                onClick={() => void assignMember()}
+                disabled={!selectedUserId || !selectedTeamId}
+              >
+                Associar
+              </Button>
+            </div>
+
+            <div className="divide-y divide-gray-800 rounded-lg border border-gray-800 bg-gray-900">
+              {filteredMemberships.map((membership) => {
+                const user = users.find((item) => item.user_id === membership.user_id);
+                const team = teams.find((item) => item.id === membership.team_id);
+                return (
+                  <div
+                    key={`${membership.user_id}:${membership.team_id}`}
+                    className="flex items-center justify-between gap-4 p-4"
+                  >
+                    <p className="text-sm text-gray-300">
+                      {user?.email ?? membership.user_id} — {team?.name ?? membership.team_id}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-red-300 hover:text-red-200"
+                      onClick={() => void removeMember(membership.user_id, membership.team_id)}
+                    >
+                      Remover
+                    </Button>
+                  </div>
+                );
+              })}
+              {!loading && filteredMemberships.length === 0 && (
+                <p className="p-4 text-sm text-gray-500">
+                  Nenhum membro associado ao filtro selecionado.
+                </p>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
