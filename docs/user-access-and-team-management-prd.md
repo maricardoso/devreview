@@ -17,7 +17,7 @@ Garantir que cada usuario autenticado veja e consulte somente os times aos quais
 
 ### Administrador
 
-- Pode listar, consultar, criar, editar e excluir qualquer time.
+- Pode listar, consultar, criar e editar qualquer time; pode arquivar e reativar times sem apagar seus dados relacionados.
 - Pode consultar todos os dados de todos os times.
 - Pode criar, consultar, editar e excluir regras, historico de reviews e ADRs em qualquer time.
 - Pode atribuir e remover membros de qualquer time.
@@ -75,19 +75,24 @@ As telas Inicio, Regras de Review, Historico e ADRs devem usar o time selecionad
 
 ### RF-05 - CRUD administrativo
 
-Administradores possuem CRUD completo de times, regras, historico de reviews e ADRs.
+Administradores possuem CRUD completo de regras, historico de reviews e ADRs. A operacao de exclusao de time e implementada como arquivamento para preservar os registros relacionados.
+
+Cada regra deve registrar e identificar seu criador pelo e-mail no momento da criacao. O banco define essa identidade a partir da sessao autenticada; o cliente nao pode escolher nem alterar o criador. O e-mail fica visivel somente para usuarios que ja podem consultar a regra pela politica de acesso ao time.
 
 **Criterios de aceite**
 
 - Cada operacao e autorizada pelo RLS, mesmo quando chamada fora da interface.
 - Membros nao conseguem executar operacoes de escrita.
-- A exclusao de um time mostra confirmacao e segue a politica de retencao de dados aprovada para registros relacionados.
+- Arquivar ou reativar um time mostra confirmacao e nao apaga seus registros relacionados.
+- Regras criadas por um usuario exibem o e-mail registrado na criacao; regras antigas ou de seed podem nao ter criador.
 
 ## 5. Requisitos de dados e autorizacao
 
 - Integrar as contas com `auth.users`.
 - Manter o papel global em uma estrutura controlada no banco, com escrita administrativa apenas por caminho confiavel.
+- Criar novos usuarios com papel `member` por padrao.
 - Criar uma tabela de associacoes usuario/time com chaves estrangeiras, restricao unica e indices para consultas por usuario e por time.
+- Adicionar `archived_at` aos times; membros nao podem selecionar times arquivados, administradores podem consulta-los e reativa-los.
 - Habilitar RLS em times, associacoes, regras, historico e ADRs.
 - Criar politicas para: leitura dos proprios dados de perfil/associacao; leitura de times e registros associados para membros; CRUD global para administradores; nenhuma operacao anonima.
 - Revogar o `SELECT` concedido a `anon` na migration `grant_web_anon_read_access` ao ativar o RLS.
@@ -101,10 +106,11 @@ Administradores possuem CRUD completo de times, regras, historico de reviews e A
 - Mudancas de associacao devem refletir nas consultas subsequentes do membro.
 - Migrations devem ser versionadas e incluir os grants necessarios.
 - Logs e auditoria devem permitir identificar quem alterou papeis, associacoes e dados administrativos.
+- Registrar alteracoes administrativas em `admin_audit_log`, incluindo ator, operacao, registro e valores anteriores/novos.
 
 ## 7. Dados de validacao
 
-O arquivo [supabase/seed.sql](../supabase/seed.sql) fornece os times e dados mock necessarios para validar a selecao e o isolamento:
+O arquivo [supabase/seed.sql](../supabase/seed.sql) fornece os times e dados mock necessarios para validar a selecao e o isolamento. O comando `npm run seed:test-users` cria, de forma idempotente, `admin@admin.com` e um membro por time (Frontend, Backend e Plataforma), atribuindo os papeis e associacoes. Senhas aleatorias de contas novas sao mantidas somente em `apps/web/.test-user-credentials.json`, que e ignorado pelo Git; contas existentes nao tem a senha redefinida.
 
 | Time | ID fixo | Regras | Reviews | ADRs |
 | --- | --- | ---: | ---: | ---: |
@@ -112,7 +118,7 @@ O arquivo [supabase/seed.sql](../supabase/seed.sql) fornece os times e dados moc
 | Backend | `22222222-2222-2222-2222-222222222222` | 3 | 2 | 2 |
 | Plataforma | `33333333-3333-3333-3333-333333333333` | 3 | 1 | 1 |
 
-Os registros sao fixtures de desenvolvimento/teste. O seed nao cria usuarios, papeis ou associacoes; esses dados devem ser provisionados em um ambiente de teste por um processo confiavel. Para validar as politicas, associar um membro de teste apenas ao Backend, outro ao Backend e a Plataforma, e conferir que o admin ve os tres times.
+Os registros sao fixtures de desenvolvimento/teste. A criacao das contas exige `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env`, e a migration de papeis/associacoes previamente aplicada. Para validar as politicas, conferir que cada membro ve apenas seu time e que o admin ve todos os times.
 
 O seed deve ser idempotente: usar IDs fixos para os times e ignorar regras, reviews e ADRs que ja existam pelas chaves naturais `(team_id, rule)`, `(team_id, pr_url)` e `(team_id, title)`.
 
@@ -128,10 +134,11 @@ Testar no minimo os seguintes cenarios:
 6. Administrador: consulta todos os times, gerencia associacoes e executa CRUD nas entidades previstas.
 7. Usuario tentando alterar o proprio papel para `admin`: operacao negada.
 8. MCP com `service_role`: ferramentas existentes continuam funcionando conforme seus grants.
+9. Criar uma regra autenticado: e-mail do criador exibido e imutavel; regra seed/preexistente sem autor exibe a ausencia de identificacao.
 
 ## 9. Entrega incremental
 
-1. Definir o procedimento seguro para provisionar o primeiro administrador e a politica de exclusao de times.
+1. Criar a conta de teste `admin@admin.com` no Supabase Auth Dashboard e promover seu papel pelo seed de desenvolvimento; provisionar administradores de producao por um processo confiavel separado.
 2. Implementar autenticacao Supabase no frontend.
 3. Criar estruturas de papel e associacao, com migration e dados administrativos provisionados por processo confiavel.
 4. Criar politicas RLS e testar isolamento com usuarios e times de teste antes da ativacao.
@@ -146,8 +153,7 @@ Testar no minimo os seguintes cenarios:
 - Permitir que membros gerenciem associacoes ou papeis.
 - Conceder escrita a usuarios anonimos.
 
-## 11. Decisoes pendentes antes da implementacao
+## 11. Decisoes
 
-- Procedimento operacional para criar o primeiro administrador.
-- Comportamento de exclusao de time e retencao/arquivamento dos registros relacionados.
-- Se a auditoria administrativa deve ser armazenada em tabela propria ou em servico externo.
+- A auditoria administrativa sera mantida na tabela `admin_audit_log`.
+- A identidade de criacao das regras sera uma captura do e-mail autenticado no momento da insercao.

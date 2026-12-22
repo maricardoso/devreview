@@ -5,7 +5,7 @@ import { Team } from "@/types";
 export const fetchTeams = createAsyncThunk("teams/fetchTeams", async () => {
   const { data, error } = await getSupabase()
     .from("teams")
-    .select("id, name")
+    .select("id, name, archived_at")
     .order("name");
   if (error) throw new Error(error.message);
   return data as Team[];
@@ -32,6 +32,9 @@ const teamsSlice = createSlice({
     setSelectedTeamId(state, action: PayloadAction<string>) {
       state.selectedTeamId = action.payload;
     },
+    clearTeams() {
+      return initialState;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -52,5 +55,5 @@ const teamsSlice = createSlice({
   },
 });
 
-export const { setSelectedTeamId } = teamsSlice.actions;
+export const { setSelectedTeamId, clearTeams } = teamsSlice.actions;
 export default teamsSlice.reducer;

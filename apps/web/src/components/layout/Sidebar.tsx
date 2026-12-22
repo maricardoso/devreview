@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, ListChecks, History, BookOpen, GitPullRequest } from "lucide-react";
+import { LayoutDashboard, ListChecks, History, BookOpen, GitPullRequest, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/auth/AuthContext";
 
 const navItems = [
   { to: "/", label: "Início", icon: LayoutDashboard, end: true },
@@ -10,6 +11,11 @@ const navItems = [
 ];
 
 export function Sidebar() {
+  const { role } = useAuth();
+  const items = role === "admin"
+    ? [...navItems, { to: "/admin", label: "Administração", icon: Settings, end: false }]
+    : navItems;
+
   return (
     <aside className="flex w-60 flex-shrink-0 flex-col border-r border-gray-800 bg-gray-900">
       {/* Logo */}
@@ -24,7 +30,7 @@ export function Sidebar() {
 
       {/* Nav */}
       <nav className="flex-1 space-y-1 px-3 py-4">
-        {navItems.map(({ to, label, icon: Icon, end }) => (
+        {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}

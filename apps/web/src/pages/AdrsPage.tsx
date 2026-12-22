@@ -1,11 +1,23 @@
-import { useEffect } from "react";
-import { FileText } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchAdrs, setStatusFilter } from "@/store/slices/adrsSlice";
 import { AdrStatus } from "@/types";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/auth/AuthContext";
+import { getSupabase } from "@/lib/supabase";
 
 const statusConfig: Record<
   AdrStatus,
@@ -45,13 +57,93 @@ const tabItems: { value: AdrStatus | "all"; label: string }[] = [
 
 export function AdrsPage() {
   const dispatch = useAppDispatch();
-  const { items: adrs, statusFilter } = useAppSelector((s) => s.adrs);
+  const { role } = useAuth();
+  const { items: adrs, statusFilter, fetchError } = useAppSelector((s) => s.adrs);
   const selectedTeamId = useAppSelector((s) => s.teams.selectedTeamId);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [context, setContext] = useState("");
+  const [decision, setDecision] = useState("");
+  const [formStatus, setFormStatus] = useState<AdrStatus>("proposed");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!selectedTeamId) return;
     dispatch(fetchAdrs(selectedTeamId));
   }, [dispatch, selectedTeamId]);
+
+  function openNewAdr() {
+    setEditingId(null);
+    setTitle("");
+    setContext("");
+    setDecision("");
+    setFormStatus("proposed");
+    setActionError(null);
+    setDialogOpen(true);
+  }
+
+  function openEditAdr(adr: (typeof adrs)[number]) {
+    setEditingId(adr.id);
+    setTitle(adr.title);
+    setContext(adr.context);
+    setDecision(adr.decision);
+    setFormStatus(adr.status);
+    setActionError(null);
+    setDialogOpen(true);
+  }
+
+  async function saveAdr() {
+    if (role !== "admin" || !selectedTeamId || !title.trim() || !context.trim() || !decision.trim()) {
+      setActionError("Preencha título, contexto e decisão.");
+      return;
+    }
+
+    setSaving(true);
+    setActionError(null);
+    try {
+      const payload = {
+        team_id: selectedTeamId,
+        title: title.trim(),
+        context: context.trim(),
+        decision: decision.trim(),
+        status: formStatus,
+      };
+      const { error } = editingId
+        ? await getSupabase().from("adrs").update(payload).eq("id", editingId)
+        : await getSupabase().from("adrs").insert(payload);
+      if (error) throw new Error(error.message);
+      setDialogOpen(false);
+      await dispatch(fetchAdrs(selectedTeamId)).unwrap();
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Não foi possível salvar a ADR."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteAdr(id: string) {
+    if (
+      role !== "admin" ||
+      !selectedTeamId ||
+      !window.confirm("Excluir esta ADR permanentemente?")
+    ) {
+      return;
+    }
+    setActionError(null);
+    try {
+      const { error } = await getSupabase().from("adrs").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+      await dispatch(fetchAdrs(selectedTeamId)).unwrap();
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Não foi possível excluir a ADR."
+      );
+    }
+  }
 
   const filtered =
     statusFilter === "all"
@@ -63,9 +155,22 @@ export function AdrsPage() {
 
   return (
     <div className="flex flex-col overflow-y-auto">
-      <Header title="ADRs — Decisões de Arquitetura" />
+      <Header
+        title="ADRs — Decisões de Arquitetura"
+        action={role === "admin" ? (
+          <Button size="sm" className="gap-2 bg-indigo-600 hover:bg-indigo-500" onClick={openNewAdr}>
+            <Plus className="h-4 w-4" />
+            Nova ADR
+          </Button>
+        ) : undefined}
+      />
 
       <div className="flex-1 space-y-5 p-6">
+        {(fetchError || actionError) && (
+          <p role="alert" className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+            {actionError ?? fetchError}
+          </p>
+        )}
         {/* Tabs filter */}
         <Tabs
           value={statusFilter}
@@ -112,6 +217,27 @@ export function AdrsPage() {
                     {label}
                   </span>
                 </div>
+                {role === "admin" && (
+                  <div className="mt-2 flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Editar ADR ${adr.title}`}
+                      onClick={() => openEditAdr(adr)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Excluir ADR ${adr.title}`}
+                      className="text-red-300 hover:text-red-200"
+                      onClick={() => void deleteAdr(adr.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
 
                 {/* Date */}
                 <p className="mt-1 text-xs text-gray-600">
@@ -154,6 +280,43 @@ export function AdrsPage() {
           )}
         </div>
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="border-gray-800 bg-gray-900 text-white sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editingId ? "Editar ADR" : "Nova ADR"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {actionError && <p role="alert" className="text-sm text-red-300">{actionError}</p>}
+            <div className="space-y-1.5">
+              <Label htmlFor="adr-title" className="text-gray-300">Título</Label>
+              <Input id="adr-title" value={title} onChange={(event) => setTitle(event.target.value)} className="border-gray-700 bg-gray-800 text-white" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="adr-context" className="text-gray-300">Contexto</Label>
+              <textarea id="adr-context" value={context} onChange={(event) => setContext(event.target.value)} rows={4} className="w-full rounded-md border border-gray-700 bg-gray-800 p-2 text-sm text-white" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="adr-decision" className="text-gray-300">Decisão</Label>
+              <textarea id="adr-decision" value={decision} onChange={(event) => setDecision(event.target.value)} rows={4} className="w-full rounded-md border border-gray-700 bg-gray-800 p-2 text-sm text-white" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="adr-status" className="text-gray-300">Status</Label>
+              <select id="adr-status" value={formStatus} onChange={(event) => setFormStatus(event.target.value as AdrStatus)} className="w-full rounded-md border border-gray-700 bg-gray-800 p-2 text-sm text-white">
+                <option value="proposed">Proposta</option>
+                <option value="accepted">Aceita</option>
+                <option value="deprecated">Depreciada</option>
+              </select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" disabled={saving} onClick={() => setDialogOpen(false)}>Cancelar</Button>
+            <Button disabled={saving} onClick={() => void saveAdr()}>
+              {saving ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

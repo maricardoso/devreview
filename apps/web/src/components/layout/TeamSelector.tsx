@@ -36,7 +36,7 @@ export function TeamSelector() {
         <SelectContent className="border-gray-700 bg-gray-900">
           {teams.map((team) => (
             <SelectItem key={team.id} value={team.id}>
-              {team.name}
+              {team.name}{team.archived_at ? " (arquivado)" : ""}
             </SelectItem>
           ))}
         </SelectContent>

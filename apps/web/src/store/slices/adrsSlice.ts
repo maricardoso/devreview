@@ -38,6 +38,9 @@ const adrsSlice = createSlice({
     setStatusFilter(state, action: PayloadAction<AdrStatus | "all">) {
       state.statusFilter = action.payload;
     },
+    clearAdrs() {
+      return initialState;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -62,5 +65,5 @@ const adrsSlice = createSlice({
   },
 });
 
-export const { setStatusFilter } = adrsSlice.actions;
+export const { setStatusFilter, clearAdrs } = adrsSlice.actions;
 export default adrsSlice.reducer;

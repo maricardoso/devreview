@@ -76,3 +76,11 @@ where not exists (
   where existing.team_id = seed_row.team_id
     and existing.title = seed_row.title
 );
+
+-- Fixture de desenvolvimento: a conta precisa existir previamente no Supabase Auth.
+insert into public.user_roles (user_id, role)
+select users.id, 'admin'
+from auth.users as users
+where lower(users.email) = 'admin@admin.com'
+on conflict (user_id) do update
+set role = excluded.role, updated_at = now();

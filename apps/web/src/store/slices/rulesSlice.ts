@@ -55,6 +55,9 @@ const rulesSlice = createSlice({
       state.isModalOpen = false;
       state.editingRuleId = null;
     },
+    clearRules() {
+      return initialState;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -81,4 +84,5 @@ const rulesSlice = createSlice({
 
 export const { setCategoryFilter, setSeverityFilter, openModal, closeModal } =
   rulesSlice.actions;
+export const { clearRules } = rulesSlice.actions;
 export default rulesSlice.reducer;

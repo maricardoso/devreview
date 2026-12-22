@@ -38,6 +38,9 @@ const historySlice = createSlice({
     setRepoFilter(state, action: PayloadAction<string>) {
       state.repoFilter = action.payload;
     },
+    clearHistory() {
+      return initialState;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -62,5 +65,5 @@ const historySlice = createSlice({
   },
 });
 
-export const { setRepoFilter } = historySlice.actions;
+export const { setRepoFilter, clearHistory } = historySlice.actions;
 export default historySlice.reducer;

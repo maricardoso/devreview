@@ -1,0 +1,297 @@
+import { useCallback, useEffect, useState } from "react";
+import { Header } from "@/components/layout/Header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useAuth } from "@/auth/AuthContext";
+import { useAppDispatch } from "@/store/hooks";
+import { fetchTeams } from "@/store/slices/teamsSlice";
+import { getSupabase } from "@/lib/supabase";
+import type { AdminUser, Team, TeamMembership } from "@/types";
+
+export function AdminPage() {
+  const { role } = useAuth();
+  const dispatch = useAppDispatch();
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [memberships, setMemberships] = useState<TeamMembership[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [newTeamName, setNewTeamName] = useState("");
+  const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
+  const [editingTeamName, setEditingTeamName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const supabase = getSupabase();
+      const [usersResult, teamsResult, membershipsResult] = await Promise.all([
+        supabase.rpc("list_admin_users"),
+        supabase.from("teams").select("id, name, archived_at").order("name"),
+        supabase
+          .from("team_memberships")
+          .select("user_id, team_id, created_at, created_by"),
+      ]);
+      if (usersResult.error) throw new Error(usersResult.error.message);
+      if (teamsResult.error) throw new Error(teamsResult.error.message);
+      if (membershipsResult.error) throw new Error(membershipsResult.error.message);
+      setUsers((usersResult.data ?? []) as AdminUser[]);
+      setTeams((teamsResult.data ?? []) as Team[]);
+      setMemberships((membershipsResult.data ?? []) as TeamMembership[]);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Não foi possível carregar os dados administrativos."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (role === "admin") void loadData();
+  }, [loadData, role]);
+
+  async function assignMember() {
+    if (!selectedUserId || !selectedTeamId) return;
+    setError(null);
+    const { error: insertError } = await getSupabase()
+      .from("team_memberships")
+      .insert({ user_id: selectedUserId, team_id: selectedTeamId });
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    await loadData();
+  }
+
+  async function removeMember(userId: string, teamId: string) {
+    if (!window.confirm("Remover este usuário do time?")) return;
+    setError(null);
+    const { error: deleteError } = await getSupabase()
+      .from("team_memberships")
+      .delete()
+      .eq("user_id", userId)
+      .eq("team_id", teamId);
+    if (deleteError) {
+      setError(deleteError.message);
+      return;
+    }
+    await loadData();
+  }
+
+  async function createTeam() {
+    const name = newTeamName.trim();
+    if (!name) return;
+    setError(null);
+    const { error: insertError } = await getSupabase()
+      .from("teams")
+      .insert({ name });
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    setNewTeamName("");
+    await loadData();
+    dispatch(fetchTeams());
+  }
+
+  async function saveTeamName(teamId: string) {
+    const name = editingTeamName.trim();
+    if (!name) return;
+    setError(null);
+    const { error: updateError } = await getSupabase()
+      .from("teams")
+      .update({ name })
+      .eq("id", teamId);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setEditingTeamId(null);
+    await loadData();
+    dispatch(fetchTeams());
+  }
+
+  async function setTeamArchived(team: Team, archived: boolean) {
+    const action = archived ? "arquivar" : "reativar";
+    if (!window.confirm(`Deseja ${action} o time "${team.name}"?`)) return;
+    setError(null);
+    const { error: updateError } = await getSupabase()
+      .from("teams")
+      .update({ archived_at: archived ? new Date().toISOString() : null })
+      .eq("id", team.id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    await loadData();
+    dispatch(fetchTeams());
+  }
+
+  if (role !== "admin") {
+    return (
+      <div className="p-6 text-sm text-gray-300" role="alert">
+        Esta página está disponível somente para administradores.
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col overflow-y-auto">
+      <Header title="Administração" />
+      <div className="flex-1 space-y-8 p-6">
+        {error && (
+          <p role="alert" className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+            {error}
+          </p>
+        )}
+
+        <section className="space-y-4">
+          <h2 className="text-base font-semibold text-white">Times</h2>
+          <div className="flex max-w-lg gap-2">
+            <Input
+              value={newTeamName}
+              onChange={(event) => setNewTeamName(event.target.value)}
+              placeholder="Nome do novo time"
+              className="border-gray-700 bg-gray-900 text-white"
+              aria-label="Nome do novo time"
+            />
+            <Button onClick={() => void createTeam()} disabled={!newTeamName.trim()}>
+              Criar time
+            </Button>
+          </div>
+          <div className="divide-y divide-gray-800 rounded-lg border border-gray-800 bg-gray-900">
+            {teams.map((team) => (
+              <div key={team.id} className="flex items-center justify-between gap-4 p-4">
+                <div>
+                  {editingTeamId === team.id ? (
+                    <div className="flex gap-2">
+                      <Input
+                        value={editingTeamName}
+                        onChange={(event) => setEditingTeamName(event.target.value)}
+                        aria-label={`Nome do time ${team.name}`}
+                        className="border-gray-700 bg-gray-800 text-white"
+                      />
+                      <Button
+                        size="sm"
+                        disabled={!editingTeamName.trim()}
+                        onClick={() => void saveTeamName(team.id)}
+                      >
+                        Salvar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setEditingTeamId(null)}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm font-medium text-white">{team.name}</p>
+                  )}
+                  <p className="text-xs text-gray-500">{team.archived_at ? "Arquivado" : "Ativo"}</p>
+                </div>
+                <div className="flex gap-2">
+                  {editingTeamId !== team.id && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingTeamName(team.name);
+                        setEditingTeamId(team.id);
+                      }}
+                    >
+                      Editar nome
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void setTeamArchived(team, !team.archived_at)}
+                  >
+                    {team.archived_at ? "Reativar" : "Arquivar"}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-base font-semibold text-white">Membros dos times</h2>
+          <div className="flex flex-wrap gap-2">
+            <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+              <SelectTrigger className="w-64 border-gray-700 bg-gray-900 text-white">
+                <SelectValue placeholder="Selecione um usuário" />
+              </SelectTrigger>
+              <SelectContent className="border-gray-700 bg-gray-900">
+                {users.map((user) => (
+                  <SelectItem key={user.user_id} value={user.user_id}>
+                    {user.email} ({user.role})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
+              <SelectTrigger className="w-64 border-gray-700 bg-gray-900 text-white">
+                <SelectValue placeholder="Selecione um time" />
+              </SelectTrigger>
+              <SelectContent className="border-gray-700 bg-gray-900">
+                {teams.filter((team) => !team.archived_at).map((team) => (
+                  <SelectItem key={team.id} value={team.id}>
+                    {team.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              onClick={() => void assignMember()}
+              disabled={!selectedUserId || !selectedTeamId}
+            >
+              Associar
+            </Button>
+          </div>
+          <div className="divide-y divide-gray-800 rounded-lg border border-gray-800 bg-gray-900">
+            {memberships.map((membership) => {
+              const user = users.find((item) => item.user_id === membership.user_id);
+              const team = teams.find((item) => item.id === membership.team_id);
+              return (
+                <div
+                  key={`${membership.user_id}:${membership.team_id}`}
+                  className="flex items-center justify-between gap-4 p-4"
+                >
+                  <p className="text-sm text-gray-300">
+                    {user?.email ?? membership.user_id} — {team?.name ?? membership.team_id}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-red-300 hover:text-red-200"
+                    onClick={() => void removeMember(membership.user_id, membership.team_id)}
+                  >
+                    Remover
+                  </Button>
+                </div>
+              );
+            })}
+            {!loading && memberships.length === 0 && (
+              <p className="p-4 text-sm text-gray-500">Nenhuma associação encontrada.</p>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
