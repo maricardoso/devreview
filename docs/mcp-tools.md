@@ -1,18 +1,19 @@
 # Referência das tools MCP
 
-O servidor MCP oferece as tools abaixo pelo transporte STDIO. Os schemas de entrada são validados com Zod e as respostas são entregues como conteúdo textual JSON. As tools de regras e contexto usam dados locais mockados; `devreview.echo` apenas valida e devolve os argumentos. Nenhuma tool acessa o Supabase ou a rede.
+O servidor MCP oferece as tools abaixo pelo transporte STDIO. Os schemas de entrada são validados com Zod e as respostas são entregues como conteúdo textual JSON. As tools de regras e contexto consultam o Supabase; `devreview.echo` apenas valida e devolve os argumentos. Configure `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` da raiz para usar as tools que acessam o banco.
 
 Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junto ao registro das tools em `apps/mcp-server/src/tools/`. Esta página documenta os contratos e exemplos para usuários e agentes.
 
 ## `devreview.list_rules`
 
-Lista as regras mockadas do time demo.
+Lista as regras do time indicado, consultando a tabela `review_rules`.
 
 ### Entrada
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---:|---|
-| `category` | `style \| architecture \| security \| performance` | Não | Filtra as regras pela categoria. Se omitido, retorna todas. |
+| `team_id` | UUID | Sim | ID do time na tabela `teams`. |
+| `category` | `style \| architecture \| security \| performance` | Não | Filtra as regras pela categoria. Se omitido, retorna todas as categorias. |
 
 ### Resposta
 
@@ -21,19 +22,19 @@ Objeto JSON com `teamId`, `count` e `rules` (array de regras). Cada regra conté
 Exemplo de chamada:
 
 ```json
-{ "category": "security" }
+{ "team_id": "550e8400-e29b-41d4-a716-446655440000", "category": "security" }
 ```
 
 Exemplo de resposta:
 
 ```json
 {
-  "teamId": "11111111-1111-1111-1111-111111111111",
+  "teamId": "550e8400-e29b-41d4-a716-446655440000",
   "count": 1,
   "rules": [
     {
-      "id": "rule-security-001",
-      "teamId": "11111111-1111-1111-1111-111111111111",
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "teamId": "550e8400-e29b-41d4-a716-446655440000",
       "category": "security",
       "rule": "Nunca expor chaves de API ou tokens em codigo-fonte",
       "severity": "error",
@@ -51,12 +52,12 @@ Retorna as regras ativas do time indicado, agrupadas por categoria e severidade.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---:|---|
-| `team_id` | UUID | Sim | ID do time. O time mockado deste projeto usa `11111111-1111-1111-1111-111111111111`. |
+| `team_id` | UUID | Sim | ID do time na tabela `teams`. |
 | `category` | `style \| architecture \| security \| performance \| ""` | Não | Filtra pela categoria. Omitido ou vazio significa todas as categorias. |
 | `severity` | `error \| warning \| info \| ""` | Não | Filtra pela severidade. Omitido ou vazio significa todas as severidades. |
 | `limit` | inteiro de 1 a 50 | Não | Quantidade máxima de regras; padrão `20`. |
 
-`team_id` precisa ser um UUID válido. Para um UUID válido sem regras mockadas, a tool retorna `count: 0` e `rules_by_category: {}`. Regras inativas nunca são incluídas.
+`team_id` precisa ser um UUID válido. Para um time sem regras ativas correspondentes aos filtros, a tool retorna `count: 0` e `rules_by_category: {}`. Regras inativas nunca são incluídas.
 
 ### Resposta
 
@@ -66,7 +67,7 @@ Exemplo de chamada:
 
 ```json
 {
-  "team_id": "11111111-1111-1111-1111-111111111111",
+  "team_id": "550e8400-e29b-41d4-a716-446655440000",
   "category": "security",
   "severity": "error",
   "limit": 10
@@ -77,14 +78,14 @@ Exemplo de resposta:
 
 ```json
 {
-  "team_id": "11111111-1111-1111-1111-111111111111",
+  "team_id": "550e8400-e29b-41d4-a716-446655440000",
   "count": 1,
   "rules_by_category": {
     "security": {
       "error": [
         {
-          "id": "rule-security-001",
-          "teamId": "11111111-1111-1111-1111-111111111111",
+          "id": "550e8400-e29b-41d4-a716-446655440001",
+          "teamId": "550e8400-e29b-41d4-a716-446655440000",
           "category": "security",
           "rule": "Nunca expor chaves de API ou tokens em codigo-fonte",
           "severity": "error",
@@ -131,15 +132,27 @@ Exemplo de resposta:
 
 ## `devreview.get_team_context`
 
-Não recebe argumentos. Retorna o contexto mockado do time demo como objeto JSON com `teamId`, `teamName` e `summary`.
+Recebe `team_id` e retorna os dados do time da tabela `teams` como objeto JSON com `teamId`, `teamName` e `createdAt`. Se o UUID for válido, mas não corresponder a um time existente, a tool retorna um erro.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | ID do time na tabela `teams`. |
+
+Exemplo de chamada:
+
+```json
+{ "team_id": "550e8400-e29b-41d4-a716-446655440000" }
+```
 
 Exemplo de resposta:
 
 ```json
 {
-  "teamId": "11111111-1111-1111-1111-111111111111",
-  "teamName": "Frontend",
-  "summary": "Time responsavel pela interface do DevReview e pelos padroes de frontend."
+  "teamId": "550e8400-e29b-41d4-a716-446655440000",
+  "teamName": "Nome do time",
+  "createdAt": "2026-01-01T00:00:00+00:00"
 }
 ```
 

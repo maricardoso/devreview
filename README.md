@@ -27,7 +27,7 @@ copy .env.example .env
 npm run dev
 ```
 
-O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz, mas suas tools atuais ainda usam mocks. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
+O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz e usa a secret key para consultar o Supabase. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
 O app abre em `http://localhost:5173`.
 
@@ -59,7 +59,7 @@ O frontend fica disponível em `http://localhost:5173`.
 
 ## Executar o MCP Server mínimo no MCP Inspector
 
-Nesta etapa inicial, o MCP Server utiliza transporte STDIO e dados locais mockados. Não é necessário iniciar o Supabase.
+O MCP Server utiliza transporte STDIO e consulta os dados do Supabase. Configure `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` da raiz antes de usar as tools que acessam o banco.
 
 ### Abrir o Inspector com a configuração local
 
@@ -81,12 +81,12 @@ Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0
 
 Tools disponíveis:
 
-- `devreview.list_rules`: lista regras mockadas, opcionalmente filtradas por categoria.
+- `devreview.list_rules`: lista regras do Supabase para um time, opcionalmente filtradas por categoria.
 - `get_team_review_rules`: lista regras ativas do time por UUID, com filtros opcionais por categoria e severidade e limite configurável.
 - `devreview.echo`: valida e devolve texto com metadados opcionais.
-- `devreview.get_team_context`: retorna a identidade e o resumo mockados do time demo.
+- `devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
 
-Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos. As tools de regras e contexto usam dados mockados; nenhuma tool consulta o Supabase. O UUID do time demo é `11111111-1111-1111-1111-111111111111`.
+Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos.
 
 Para encerrar, volte ao terminal do Inspector e pressione `Ctrl+C`.
 
@@ -122,11 +122,12 @@ Esse comando inicia o processo STDIO e aguarda um cliente MCP; ele não abre uma
 Requisitos desta etapa:
 
 - `@modelcontextprotocol/sdk`
+- `@supabase/supabase-js`
 - `dotenv`
 - `zod`
 - TypeScript
-- O servidor carrega o `.env` da raiz se ele existir; as tools mockadas não usam as credenciais.
-- Nenhuma conexão com banco ou rede
+- O servidor carrega o `.env` da raiz e requer `SUPABASE_URL` e `SUPABASE_SECRET_KEY` para as tools de regras e contexto.
+- As tools de regras e contexto consultam o Supabase hospedado.
 
 ## Documentação
 

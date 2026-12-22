@@ -1,6 +1,15 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { MOCK_RULES } from "../../data/mocks.js";
+import { getSupabase } from "../../db/supabase.js";
+
+type ReviewRule = {
+  id: string;
+  team_id: string;
+  category: z.infer<typeof ruleCategorySchema>;
+  rule: string;
+  severity: Exclude<z.infer<typeof ruleSeveritySchema>, "">;
+  active: boolean;
+};
 
 const ruleCategorySchema = z.enum([
   "style",
@@ -37,32 +46,46 @@ export type GetTeamReviewRulesInput = {
   limit?: z.input<typeof ruleLimitSchema>;
 };
 
-export function getTeamReviewRules({
+export async function getTeamReviewRules({
   team_id,
   category,
   severity,
   limit = 20,
 }: GetTeamReviewRulesInput) {
-  const teamRules = MOCK_RULES.filter((rule) => rule.teamId === team_id);
-  const activeRules = teamRules.filter((rule) => rule.active);
-  const categoryFilteredRules =
-    category === undefined || category === ""
-      ? activeRules
-      : activeRules.filter((rule) => rule.category === category);
-  const severityFilteredRules =
-    severity === undefined || severity === ""
-      ? categoryFilteredRules
-      : categoryFilteredRules.filter((rule) => rule.severity === severity);
-  const limitedRules = severityFilteredRules.slice(0, limit);
+  let query = getSupabase()
+    .from("review_rules")
+    .select("id, team_id, category, rule, severity, active")
+    .eq("team_id", team_id)
+    .eq("active", true)
+    .order("severity")
+    .limit(limit);
+
+  if (category) query = query.eq("category", category);
+  if (severity) query = query.eq("severity", severity);
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(`Falha ao buscar regras de review: ${error.message}`);
+  }
+
+  const limitedRules: ReviewRule[] = data.map((rule) => ({
+    ...rule,
+    category: rule.category as ReviewRule["category"],
+    severity: rule.severity as ReviewRule["severity"],
+  }));
   const rulesByCategory: Record<
     string,
-    Record<string, (typeof limitedRules)[number][]>
+    Record<
+      string,
+      (Omit<ReviewRule, "team_id"> & { teamId: string })[]
+    >
   > = {};
 
   for (const rule of limitedRules) {
     const categoryRules = (rulesByCategory[rule.category] ??= {});
     const severityRules = (categoryRules[rule.severity] ??= []);
-    severityRules.push(rule);
+    const { team_id, ...publicRule } = rule;
+    severityRules.push({ ...publicRule, teamId: team_id });
   }
 
   return {
@@ -78,16 +101,19 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
     {
       title: "Obter regras de review do time",
       description:
-        "Busca as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los, e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Agrupa o resultado por categoria e severidade.",
+        "Busca no Supabase as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e severity (error, warning ou info), podendo combiná-los, e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Agrupa o resultado por categoria e severidade.",
       inputSchema: getTeamReviewRulesInputSchema,
     },
-    async (input: GetTeamReviewRulesInput) => ({
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(getTeamReviewRules(input), null, 2),
-        },
-      ],
-    })
+    async (input: GetTeamReviewRulesInput) => {
+      const result = await getTeamReviewRules(input);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(result, null, 2),
+          },
+        ],
+      };
+    }
   );
 }

@@ -13,7 +13,7 @@ const server = new McpServer(
   },
   {
     instructions:
-      "Servidor MCP minimo do DevReview. Nesta fase, todas as ferramentas usam dados locais mockados.",
+      "Servidor MCP do DevReview. As ferramentas de regras e contexto consultam o Supabase.",
   }
 );
 

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { MOCK_RULES, TEAM_CONTEXT } from "../../data/mocks.js";
+import { getSupabase } from "../../db/supabase.js";
 
 const listRulesCategorySchema = z.enum([
   "style",
@@ -9,20 +9,41 @@ const listRulesCategorySchema = z.enum([
   "performance",
 ]);
 const listRulesInputSchema = {
+  team_id: z
+    .string()
+    .uuid("team_id deve ser um UUID válido")
+    .describe("ID UUID do time, correspondente ao campo id da tabela teams."),
   category: listRulesCategorySchema.optional(),
 };
 
-export function listReviewRules(
+export async function listReviewRules(
+  team_id: string,
   category?: z.infer<typeof listRulesCategorySchema>
 ) {
-  const rules = category
-    ? MOCK_RULES.filter((rule) => rule.category === category)
-    : [...MOCK_RULES];
+  let query = getSupabase()
+    .from("review_rules")
+    .select("id, team_id, category, rule, severity, active")
+    .eq("team_id", team_id)
+    .order("severity");
+
+  if (category) query = query.eq("category", category);
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(`Falha ao listar regras de review: ${error.message}`);
+  }
 
   return {
-    teamId: TEAM_CONTEXT.teamId,
-    count: rules.length,
-    rules,
+    teamId: team_id,
+    count: data.length,
+    rules: data.map((rule) => ({
+      id: rule.id,
+      teamId: rule.team_id,
+      category: rule.category,
+      rule: rule.rule,
+      severity: rule.severity,
+      active: rule.active,
+    })),
   };
 }
 
@@ -30,18 +51,21 @@ export function registerListRulesTool(server: McpServer): void {
   server.registerTool(
     "devreview.list_rules",
     {
-      title: "Listar regras mockadas",
+      title: "Listar regras do time",
       description:
-        "Lista as regras de review do time demo, opcionalmente filtradas por categoria.",
+        "Lista no Supabase as regras de review do time informado, opcionalmente filtradas por categoria.",
       inputSchema: listRulesInputSchema,
     },
-    async ({ category }) => ({
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(listReviewRules(category), null, 2),
-        },
-      ],
-    })
+    async ({ team_id, category }) => {
+      const result = await listReviewRules(team_id, category);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(result, null, 2),
+          },
+        ],
+      };
+    }
   );
 }
