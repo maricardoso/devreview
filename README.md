@@ -85,7 +85,7 @@ Tools disponíveis:
 - `devreview.list_rules`: lista regras do Supabase para um time, opcionalmente filtradas por categoria.
 - `get_team_review_rules`: lista regras ativas do time por UUID, com filtro opcional por categoria, ordenadas por severidade e com limite configurável.
 - `search_team_adrs`: busca ADRs aceitas do time pelo título ou pela decisão.
-- `devreview.echo`: valida e devolve texto com metadados opcionais.
+- `devreview.test_echo`: tool de diagnóstico para testar a integração MCP; devolve o texto normalizado e os metadados informados sem acessar o banco.
 - `devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
 
 Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos.

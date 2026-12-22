@@ -1,6 +1,6 @@
 # Referência das tools MCP
 
-O servidor MCP oferece as tools abaixo pelo transporte STDIO. Os schemas de entrada são validados com Zod e as respostas são entregues como conteúdo textual JSON. As tools de regras e contexto consultam o Supabase; `devreview.echo` apenas valida e devolve os argumentos. Configure `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` da raiz para usar as tools que acessam o banco.
+O servidor MCP oferece as tools abaixo pelo transporte STDIO. Os schemas de entrada são validados com Zod e as respostas são entregues como conteúdo textual JSON. As tools de regras e contexto consultam o Supabase; `devreview.test_echo` é uma tool utilitária de diagnóstico que devolve os argumentos validados sem acessar o banco. Configure `SUPABASE_URL` e `SUPABASE_SECRET_KEY` no `.env` da raiz para usar as tools que acessam o banco.
 
 Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junto ao registro das tools em `apps/mcp-server/src/tools/`. Esta página documenta os contratos e exemplos para usuários e agentes.
 
@@ -153,20 +153,20 @@ Exemplo de resposta:
 }
 ```
 
-## `devreview.echo`
+## `devreview.test_echo`
 
-Valida e devolve texto com metadados opcionais, para demonstrar entradas e validação.
+Tool utilitária para confirmar a comunicação entre um cliente e o servidor MCP e demonstrar a validação do schema de entrada. Devolve os valores recebidos após a validação; não consulta nem altera dados do DevReview ou do Supabase. Não deve ser usada em fluxos de negócio.
 
 ### Entrada
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---:|---|
-| `text` | string não vazia | Sim | O texto é removido de espaços no início e no fim; se ficar vazio, a validação falha. |
-| `metadata` | objeto de valores string | Não | Metadados opcionais. |
+| `text` | string não vazia | Sim | Texto a devolver. Espaços no início e no fim são removidos; se restar vazio, a validação falha. |
+| `metadata` | objeto de valores string | Não | Metadados opcionais em pares de chave e valor; se omitidos, a resposta contém `{}`. |
 
 ### Resposta
 
-Objeto JSON com `text` e `metadata`. Se `metadata` for omitido, a resposta contém `{}`.
+Objeto JSON com o texto normalizado em `text` e os pares informados em `metadata`. A tool não persiste os valores enviados.
 
 Exemplo de chamada:
 
