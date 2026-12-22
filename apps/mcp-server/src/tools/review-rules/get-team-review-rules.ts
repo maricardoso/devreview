@@ -91,7 +91,7 @@ export function registerGetTeamReviewRulesTool(server: McpServer): void {
   server.registerTool(
     "get_team_review_rules",
     {
-      title: "Obter regras de review do time",
+      title: "[Review] Obter regras de review do time",
       description:
         "Busca no Supabase as regras de code review ativas do time identificado por team_id. Use antes de revisar um PR para saber quais padrões aplicar. Aceita filtros opcionais category (style, architecture, security ou performance) e limit para limitar a quantidade retornada (inteiro de 1 a 50, padrão 20). Ordena as regras por severidade e agrupa o resultado por categoria e severidade.",
       inputSchema: getTeamReviewRulesInputSchema,

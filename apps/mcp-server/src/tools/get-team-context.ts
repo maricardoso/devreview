@@ -6,7 +6,7 @@ export function registerGetTeamContextTool(server: McpServer): void {
   server.registerTool(
     "devreview.get_team_context",
     {
-      title: "Obter contexto do time",
+      title: "[Config] Obter contexto do time",
       description:
         "Busca no Supabase os dados do time identificado por team_id.",
       inputSchema: {

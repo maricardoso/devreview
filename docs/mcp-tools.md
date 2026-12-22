@@ -4,6 +4,8 @@ O servidor MCP oferece as tools abaixo pelo transporte STDIO. Os schemas de entr
 
 Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junto ao registro das tools em `apps/mcp-server/src/tools/`. Esta página documenta os contratos e exemplos para usuários e agentes.
 
+Os títulos exibidos pelos clientes MCP usam prefixos para agrupar as tools por finalidade: `[ADR]` para decisões arquiteturais, `[Review]` para revisões e suas regras, `[Config]` para contexto do time e `[Dev]` para diagnóstico.
+
 ## `devreview.list_teams_with_rules`
 
 Lista o UUID e o nome dos times que possuem regras cadastradas em `review_rules`, incluindo regras ativas e inativas. Não recebe argumentos. Use os UUIDs retornados nas tools de consulta de times e regras.
@@ -244,6 +246,39 @@ Exemplo:
   "total_reviews": 0,
   "average_issues_per_review": 0,
   "top_repositories": []
+}
+```
+
+## `list_team_pull_requests`
+
+Lista todos os PRs presentes no histórico de reviews (`review_history`) do time informado. Esta consulta não busca PRs diretamente no GitHub; portanto, PRs ainda não registrados em uma review não são incluídos. Os registros são paginados para retornar todos os resultados e ordenados pela data da review, da mais recente para a mais antiga.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | ID do time na tabela `teams`. |
+
+### Resposta
+
+Objeto JSON com `team_id`, `count` e `pull_requests`. Cada PR contém `pr_url`, `pr_number`, `repo`, `issues_found`, `reviewed_at` e `review_summary`.
+
+Exemplo:
+
+```json
+{
+  "team_id": "11111111-1111-1111-1111-111111111111",
+  "count": 1,
+  "pull_requests": [
+    {
+      "pr_url": "https://github.com/alura/devreview/pull/142",
+      "pr_number": 142,
+      "repo": "alura/devreview",
+      "issues_found": 5,
+      "reviewed_at": "2026-03-15T14:32:00+00:00",
+      "review_summary": "Exposição de variável de ambiente no bundle de produção detectada."
+    }
+  ]
 }
 ```
 
