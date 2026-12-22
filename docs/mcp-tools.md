@@ -6,18 +6,24 @@ Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junt
 
 ## `devreview.list_teams_with_rules`
 
-Lista somente os UUIDs dos times que possuem regras cadastradas em `review_rules`, incluindo regras ativas e inativas. Não recebe argumentos. Use os UUIDs retornados nas tools de consulta de times e regras.
+Lista o UUID e o nome dos times que possuem regras cadastradas em `review_rules`, incluindo regras ativas e inativas. Não recebe argumentos. Use os UUIDs retornados nas tools de consulta de times e regras.
 
 ### Resposta
 
-Array JSON de UUIDs. Se nenhum time tiver regras cadastradas, retorna um array vazio.
+Array JSON de objetos com `team_id` e `team_name`. Se nenhum time tiver regras cadastradas, retorna um array vazio.
 
 Exemplo:
 
 ```json
 [
-  "550e8400-e29b-41d4-a716-446655440000",
-  "550e8400-e29b-41d4-a716-446655440001"
+  {
+    "team_id": "550e8400-e29b-41d4-a716-446655440000",
+    "team_name": "Frontend"
+  },
+  {
+    "team_id": "550e8400-e29b-41d4-a716-446655440001",
+    "team_name": "Backend"
+  }
 ]
 ```
 
