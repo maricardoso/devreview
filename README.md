@@ -31,6 +31,20 @@ O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `S
 
 O app abre em `http://localhost:5173`.
 
+## Comandos disponíveis na raiz
+
+Todos os comandos seguintes devem ser executados na raiz do repositório:
+
+```bat
+npm install                         # instala as dependências dos workspaces
+npm run dev                         # inicia o frontend
+npm run build                       # compila o frontend
+npm run mcp-server:dev              # compila o MCP Server em modo watch
+npm run mcp-server:build            # compila o MCP Server
+npm run mcp-server:start            # inicia o MCP Server por STDIO
+npm run mcp-server:inspector        # abre o MCP Inspector com o servidor local
+```
+
 ## Supabase MCP (escopo do projeto)
 
 O arquivo `.mcp.json` na raiz é a fonte única da configuração MCP do projeto e usa o formato portátil `mcpServers`, compatível com Claude Code e com o Copilot no VS Code. No VS Code, habilite a opção experimental `chat.mcp.workspaceRootConfig.enabled`, selecione o harness **Copilot** e inicie/autentique o servidor `supabase` pela interface de MCP Servers. A configuração aponta para o projeto Supabase hospedado, em modo somente leitura e com os grupos de ferramentas `database` e `docs`. A publishable key não autentica o Supabase MCP; a conexão hospedada usa OAuth.
@@ -75,6 +89,13 @@ Esse catálogo é local ao usuário e não é versionado no repositório. Para a
 npm install
 npm run mcp-server:build
 npx @modelcontextprotocol/inspector@2.20.0 --config "%USERPROFILE%\.mcp-inspector\mcp.json"
+```
+
+Você também pode abrir o Inspector diretamente a partir do alias do repositório:
+
+```bat
+npm run mcp-server:build
+npm run mcp-server:inspector
 ```
 
 Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0.1:6274` exibido no terminal. Se essa porta estiver ocupada, o Inspector pode falhar ou escolher outra porta; nesse caso, use o endereço que ele imprimir. No Inspector, selecione **devreview-mcp** e clique em **Connect**. O Inspector inicia o processo Node local por STDIO ao conectar; não é necessário iniciar `npm run start` em outro terminal.
