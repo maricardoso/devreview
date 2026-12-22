@@ -73,8 +73,8 @@ Esse catálogo é local ao usuário e não é versionado no repositório. Para a
 
 ```bat
 npm install
-npm run build -w apps/mcp-server
-npx @modelcontextprotocol/inspector --config "%USERPROFILE%\.mcp-inspector\mcp.json"
+npm run mcp-server:build
+npx @modelcontextprotocol/inspector@2.20.0 --config "%USERPROFILE%\.mcp-inspector\mcp.json"
 ```
 
 Quando a inicialização terminar, abra no navegador o endereço `http://127.0.0.1:6274` exibido no terminal. Se essa porta estiver ocupada, o Inspector pode falhar ou escolher outra porta; nesse caso, use o endereço que ele imprimir. No Inspector, selecione **devreview-mcp** e clique em **Connect**. O Inspector inicia o processo Node local por STDIO ao conectar; não é necessário iniciar `npm run start` em outro terminal.
@@ -116,9 +116,8 @@ O caminho deste clone é `D:\GitHub\Mariana\devreview\apps\mcp-server\build\inde
 Para executar somente o servidor pelo Prompt de Comando:
 
 ```bat
-cd apps\mcp-server
-npm run build
-npm run start
+npm run mcp-server:build
+npm run mcp-server:start
 ```
 
 Esse comando inicia o processo STDIO e aguarda um cliente MCP; ele não abre uma página web.
