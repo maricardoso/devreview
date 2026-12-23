@@ -29,7 +29,7 @@ npm run dev
 
 O `.env` da raiz centraliza `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. Preencha localmente os placeholders do `.env.example`; o arquivo `.env` é ignorado pelo Git. O Vite expõe ao frontend somente a URL e a variável com prefixo `VITE_`; a secret key fica disponível apenas ao processo Node e nunca deve ser usada no navegador. O MCP server carrega o `.env` da raiz e usa a secret key para consultar o Supabase. O Supabase hospedado é o único banco usado pelo app; não execute `supabase start` nem `supabase db reset`.
 
-No MCP server, `MCP_OPERATION_TIMEOUT_MS` define o timeout das operações em milissegundos (padrão `10000`) e `ADR_CACHE_TTL_HOURS` define o tempo de vida do cache de buscas de ADR em horas (padrão `24`). Ambos podem ser ajustados no `.env`.
+No MCP server, `MCP_OPERATION_TIMEOUT_MS` define o timeout das operações em milissegundos (padrão `10000`), `ADR_CACHE_TTL_HOURS` define o tempo de vida do cache de buscas de ADR em horas (padrão `24`) e `MCP_REVIEW_HISTORY_ALLOWED_TEAM_IDS` limita os UUIDs de time autorizados para gravar reviews, em lista separada por vírgulas. A allowlist vazia não autoriza nenhum time.
 
 Por enquanto, a migration `grant_web_anon_read_access` concede somente leitura às tabelas usadas pelo frontend, sem habilitar RLS. Como o papel `anon` pode ler todas as linhas dessas tabelas, qualquer pessoa com a publishable key pode consultar os dados; o filtro de time do frontend não restringe o acesso no banco. Use esta configuração apenas enquanto os dados forem públicos/de demonstração.
 
@@ -135,8 +135,9 @@ Tools disponíveis:
 - `[Config] devreview.get_team_context`: retorna os dados do time armazenados no Supabase.
 - `[Review] get_review_metrics`: retorna métricas de revisões do time no período informado.
 - `[Review] list_team_pull_requests`: lista todos os PRs registrados no histórico de reviews do time.
+- `[Review] log_review`: registra no Supabase uma review publicada; requer que o time esteja listado em `MCP_REVIEW_HISTORY_ALLOWED_TEAM_IDS`.
 
-Prompt MCP disponível: `[Review] devreview.security_code_review`. Ele recebe `team_id` e `pr_url` obrigatórios, e orienta o cliente a obter o diff por uma ferramenta GitHub MCP. O cliente precisa oferecer uma ferramenta que retorne o diff; caso contrário, o agente deve pedi-lo ao usuário. O prompt é uma mensagem selecionável pelo cliente, não uma mensagem de sistema nem uma autorização. Até a autorização server-side por time ser implementada, não use esse prompt para buscar dados de times; forneça somente contexto que o chamador já esteja autorizado a compartilhar.
+Prompt MCP disponível: `[Review] devreview.security_code_review`. Ele recebe `team_id` e `pr_url` obrigatórios, e orienta o cliente a obter o diff por uma ferramenta GitHub MCP. Com findings `error`, o agente solicita mudanças (`REQUEST_CHANGES`); sem findings `error`, aprova (`APPROVE`). Se a ação de review não estiver disponível ou for negada por permissão, publica um comentário normal. O único conteúdo escrito no GitHub é o review ou esse comentário; merge, fechar e reabrir PRs são proibidos. Depois de confirmar a publicação, o agente registra o histórico com `log_review`. O cliente precisa oferecer uma ferramenta que retorne o diff; caso contrário, o agente deve pedi-lo ao usuário. O prompt é uma mensagem selecionável pelo cliente, não uma mensagem de sistema nem uma autorização. Até a autorização server-side por time ser implementada, não use esse prompt para buscar dados de times; forneça somente contexto que o chamador já esteja autorizado a compartilhar. Consulte o [PRD do fluxo de publicação e histórico](docs/pr-review-publication-and-history-prd.md) e a [referência das tools MCP](docs/mcp-tools.md) para detalhes e o formato do comentário.
 
 Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos.
 

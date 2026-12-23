@@ -23,6 +23,52 @@ O agente deve preservar regras do time, ADRs aceitas e contexto do projeto quand
 
 Como o diff chega em um resultado de ferramenta separado, o servidor DevReview não pode envolvê-lo em delimitadores fixos na resposta do prompt. Use apenas um campo de diff ou uma seção claramente identificada pela ferramenta GitHub; delimitadores ajudam na leitura, mas não impedem prompt injection.
 
+Ao finalizar a análise, o prompt determina `REQUEST_CHANGES` quando houver pelo menos um finding `error` e `APPROVE` quando não houver findings `error`; findings `warning` e `info` não impedem aprovação. O agente deve publicar no PR um comentário/review com as seções `Resultado do review`, `Resumo`, `Findings` e `Validação e limitações`. Se o GitHub negar a submissão do evento de review por permissão ou a ação não estiver disponível, o agente publica um comentário normal indicando `COMMENT_ONLY`, sem tentar contornar a restrição. Merge, fechamento, reabertura e outras alterações no PR são proibidos. Após confirmar a publicação, o agente chama `log_review` uma vez. O contrato completo está no [PRD de publicação e histórico](./pr-review-publication-and-history-prd.md).
+
+## `log_review`
+
+Registra no Supabase uma review que já foi publicada no PR. A tool não publica no GitHub; essa ação é feita pelo cliente MCP. A inserção só é permitida para times explicitamente autorizados na variável `MCP_REVIEW_HISTORY_ALLOWED_TEAM_IDS` do processo MCP. Configure-a como uma lista separada por vírgulas de UUIDs; se estiver ausente, vazia ou inválida, a chamada falha. A allowlist limita o time, mas não autentica individualmente o cliente MCP.
+
+### Entrada
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | Deve estar na allowlist `MCP_REVIEW_HISTORY_ALLOWED_TEAM_IDS`. |
+| `pr_url` | URL | Sim | URL HTTPS canônica de um pull request no `github.com`. |
+| `pr_number` | inteiro positivo | Sim | Número do pull request e deve corresponder à URL. |
+| `repo` | string `owner/repo` | Sim | Repositório e deve corresponder à URL. |
+| `review_summary` | string não vazia, até 10000 caracteres | Sim | Resumo conciso do resultado publicado. |
+| `issues_found` | inteiro não negativo | Sim | Quantidade total de findings identificados. |
+
+A tool rejeita URLs com host diferente, credenciais, query ou fragmento, e falha se `repo` ou `pr_number` não corresponderem ao caminho da URL. A inserção usa `SUPABASE_SECRET_KEY`, timeout padrão do MCP e erros explícitos.
+
+### Resposta
+
+Objeto JSON com `logged`, `id` e `reviewed_at`. `logged: true` só é retornado após confirmação do registro no Supabase.
+
+Exemplo de chamada:
+
+```json
+{
+  "team_id": "11111111-1111-1111-1111-111111111111",
+  "pr_url": "https://github.com/alura/devreview/pull/142",
+  "pr_number": 142,
+  "repo": "alura/devreview",
+  "review_summary": "Review aprovado; nenhum finding error no diff.",
+  "issues_found": 0
+}
+```
+
+Exemplo de resposta:
+
+```json
+{
+  "logged": true,
+  "id": "22222222-2222-2222-2222-222222222222",
+  "reviewed_at": "2026-12-23T12:00:00+00:00"
+}
+```
+
 ## Cache e timeout
 
 As consultas externas do servidor MCP são limitadas por timeout configurável. O padrão é 10 segundos; defina `MCP_OPERATION_TIMEOUT_MS` no `.env` da raiz para alterar o limite em milissegundos. Quando o prazo expira, a tool retorna uma falha explícita.
