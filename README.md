@@ -136,6 +136,8 @@ Tools disponíveis:
 - `[Review] get_review_metrics`: retorna métricas de revisões do time no período informado.
 - `[Review] list_team_pull_requests`: lista todos os PRs registrados no histórico de reviews do time.
 
+Prompt MCP disponível: `[Review] devreview.security_code_review`. Ele recebe `team_id` e `pr_url` obrigatórios, e orienta o cliente a obter o diff por uma ferramenta GitHub MCP. O cliente precisa oferecer uma ferramenta que retorne o diff; caso contrário, o agente deve pedi-lo ao usuário. O prompt é uma mensagem selecionável pelo cliente, não uma mensagem de sistema nem uma autorização. Até a autorização server-side por time ser implementada, não use esse prompt para buscar dados de times; forneça somente contexto que o chamador já esteja autorizado a compartilhar.
+
 Consulte a [referência das tools MCP](docs/mcp-tools.md) para os argumentos aceitos, formatos de resposta e exemplos.
 
 Para encerrar, volte ao terminal do Inspector e pressione `Ctrl+C`.

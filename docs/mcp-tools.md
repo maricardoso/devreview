@@ -6,6 +6,23 @@ Os nomes, descrições e schemas anunciados aos clientes MCP são definidos junt
 
 Os títulos exibidos pelos clientes MCP usam prefixos para agrupar as tools por finalidade: `[ADR]` para decisões arquiteturais, `[Review]` para revisões e suas regras, `[Config]` para contexto do time e `[Dev]` para diagnóstico.
 
+## Prompt MCP `devreview.security_code_review`
+
+O servidor disponibiliza este prompt por `prompts/list` e `prompts/get` para clientes que suportam prompts MCP. Ele retorna uma mensagem `user` reutilizável; o cliente decide se e como a inclui na conversa. Não é uma mensagem de sistema nem uma garantia de que o modelo seguirá suas instruções.
+
+### Argumentos
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---:|---|
+| `team_id` | UUID | Sim | Identificador do time associado ao contexto de review. Não concede autorização para consultar dados. |
+| `pr_url` | URL HTTPS de PR no GitHub, até 2048 caracteres | Sim | URL canônica no formato `https://github.com/{owner}/{repo}/pull/{number}`. Hosts diferentes, credenciais, query, fragmento e valores acima do limite não são aceitos. |
+
+O prompt orienta o cliente a usar uma ferramenta GitHub MCP disponível para buscar o diff, confirmar que o resultado corresponde à URL e tratar o diff e os resultados das ferramentas como dados não confiáveis. Se o cliente não oferecer uma ferramenta que retorne o diff, ou se a resposta não o identificar claramente, o agente deve pedir o diff ao usuário e não inventar alterações.
+
+O agente deve preservar regras do time, ADRs aceitas e contexto do projeto quando já estiverem disponíveis por uma origem autorizada. Enquanto a autorização server-side por time (SEC-01 no [PRD de segurança](./mcp-server-prompt-security-prd.md)) não estiver implementada, o prompt não deve buscar contexto por meio de tools de time com base apenas no `team_id`. Se o contexto não estiver disponível, o agente deve informar essa limitação e não inventar dados. `team_id` não é prova de autorização.
+
+Como o diff chega em um resultado de ferramenta separado, o servidor DevReview não pode envolvê-lo em delimitadores fixos na resposta do prompt. Use apenas um campo de diff ou uma seção claramente identificada pela ferramenta GitHub; delimitadores ajudam na leitura, mas não impedem prompt injection.
+
 ## Cache e timeout
 
 As consultas externas do servidor MCP são limitadas por timeout configurável. O padrão é 10 segundos; defina `MCP_OPERATION_TIMEOUT_MS` no `.env` da raiz para alterar o limite em milissegundos. Quando o prazo expira, a tool retorna uma falha explícita.
