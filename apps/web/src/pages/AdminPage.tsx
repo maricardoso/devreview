@@ -24,6 +24,7 @@ export function AdminPage() {
   const [memberships, setMemberships] = useState<TeamMembership[]>([]);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [selectedTeamByUser, setSelectedTeamByUser] = useState<Record<string, string>>({});
   const [membershipTeamFilter, setMembershipTeamFilter] = useState("all");
   const [newTeamName, setNewTeamName] = useState("");
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
@@ -34,6 +35,15 @@ export function AdminPage() {
     membershipTeamFilter === "all"
       ? memberships
       : memberships.filter((membership) => membership.team_id === membershipTeamFilter);
+  const membersNeedingAttention = users.filter(
+    (user) =>
+      user.role === "member" &&
+      (!user.email_confirmed ||
+        !memberships.some((membership) => membership.user_id === user.user_id))
+  );
+  const hasMembersWithoutTeam = membersNeedingAttention.some(
+    (user) => !memberships.some((membership) => membership.user_id === user.user_id)
+  );
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -98,12 +108,31 @@ export function AdminPage() {
 
   async function confirmEmail(userId: string) {
     setError(null);
+    if (!memberships.some((membership) => membership.user_id === userId)) {
+      setError("Vincule este membro a um time antes de confirmar o e-mail.");
+      return;
+    }
     const { error: confirmError } = await getSupabase()
       .rpc("confirm_member_email", { target_user_id: userId });
     if (confirmError) {
       setError(confirmError.message);
       return;
     }
+    await loadData();
+  }
+
+  async function assignMemberToTeam(userId: string) {
+    const teamId = selectedTeamByUser[userId];
+    if (!teamId) return;
+    setError(null);
+    const { error: insertError } = await getSupabase()
+      .from("team_memberships")
+      .insert({ user_id: userId, team_id: teamId });
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+    setSelectedTeamByUser((current) => ({ ...current, [userId]: "" }));
     await loadData();
   }
 
@@ -277,27 +306,85 @@ export function AdminPage() {
                 Filtre as associações por time e gerencie quem pode consultar cada time.
               </p>
             </div>
-            {users.some((user) => !user.email_confirmed) && (
+            {membersNeedingAttention.length > 0 && (
               <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4">
                 <p className="text-sm font-medium text-yellow-200">
-                  Contas pendentes de confirmação
+                  Membros que precisam de atenção
                 </p>
                 <div className="mt-3 space-y-2">
-                  {users.filter((user) => !user.email_confirmed).map((user) => (
-                    <div
-                      key={user.user_id}
-                      className="flex items-center justify-between gap-3"
-                    >
-                      <p className="text-sm text-gray-300">{user.email}</p>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => void confirmEmail(user.user_id)}
+                  {membersNeedingAttention.map((user) => {
+                    const hasTeam = memberships.some(
+                      (membership) => membership.user_id === user.user_id
+                    );
+                    return (
+                      <div
+                        key={user.user_id}
+                        className="flex flex-wrap items-center justify-between gap-3"
                       >
-                        Confirmar e-mail
-                      </Button>
-                    </div>
-                  ))}
+                        <div>
+                          <p className="text-sm text-gray-300">{user.email}</p>
+                          {!hasTeam && (
+                            <p className="mt-1 text-xs text-yellow-100">
+                              Vincule este membro a um time para que possa acessar as informações.
+                            </p>
+                          )}
+                          {hasTeam && !user.email_confirmed && (
+                            <p className="mt-1 text-xs text-yellow-100">
+                              O e-mail ainda precisa ser confirmado.
+                            </p>
+                          )}
+                        </div>
+                        {!hasTeam ? (
+                          <div className="flex flex-wrap gap-2">
+                            <Select
+                              value={selectedTeamByUser[user.user_id] ?? ""}
+                              onValueChange={(teamId) =>
+                                setSelectedTeamByUser((current) => ({
+                                  ...current,
+                                  [user.user_id]: teamId,
+                                }))
+                              }
+                            >
+                              <SelectTrigger
+                                className="w-56 border-gray-700 bg-gray-900 text-white"
+                                aria-label={`Time para ${user.email}`}
+                              >
+                                <SelectValue placeholder="Selecione um time" />
+                              </SelectTrigger>
+                              <SelectContent className="border-gray-700 bg-gray-900">
+                                {teams.filter((team) => !team.archived_at).map((team) => (
+                                  <SelectItem key={team.id} value={team.id}>
+                                    {team.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={!selectedTeamByUser[user.user_id]}
+                              onClick={() => void assignMemberToTeam(user.user_id)}
+                            >
+                              Vincular time
+                            </Button>
+                          </div>
+                        ) : !user.email_confirmed ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => void confirmEmail(user.user_id)}
+                          >
+                            Confirmar e-mail
+                          </Button>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                  {teams.every((team) => team.archived_at) && hasMembersWithoutTeam && (
+                    <p className="text-xs text-yellow-100">
+                      Crie ou reative um time para poder vincular esses membros.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
